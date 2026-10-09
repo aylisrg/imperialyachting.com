@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = "9 October 2026";
+const lastUpdated = "11 December 2026";
 
 type Table = { head: string[]; rows: string[][] };
 type Paragraph = string | Table;
