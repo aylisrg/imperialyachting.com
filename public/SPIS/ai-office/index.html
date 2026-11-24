@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#fafbf9">
   <meta name="description" content="Step inside the SPIS AI office. Watch a yacht enquiry, a maintenance request and a document renewal move between a coordinated team of AI agents.">
   <title>Inside the AI office — SPIS</title>
+  <!-- IY-2297: превью ссылки (WhatsApp, Telegram) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SPIS">
+  <meta property="og:title" content="Inside the AI office — SPIS">
+  <meta property="og:description" content="Step inside the SPIS AI office. Watch a yacht enquiry, a maintenance request and a document renewal move between a coordinated team of AI agents.">
+  <meta property="og:url" content="https://imperialyachting.com/SPIS/ai-office">
+  <meta property="og:image" content="https://imperialyachting.com/SPIS/assets/og-spis.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://imperialyachting.com/SPIS/assets/og-spis.jpg">
   <link rel="stylesheet" href="/SPIS/ai-office/office.css">
   <script src="/SPIS/ai-office/office.js" defer></script>
 <!-- IY-2251: счётчики (Маркетолог, IY-2180) -->
@@ -33,7 +45,7 @@
           <button type="button" role="tab" id="story-maintenance" aria-controls="story-panel" aria-selected="false" tabindex="-1" data-story="maintenance"><span aria-hidden="true">⌁</span> A maintenance request</button>
           <button type="button" role="tab" id="story-renewal" aria-controls="story-panel" aria-selected="false" tabindex="-1" data-story="renewal"><span aria-hidden="true">▤</span> A document renewal</button>
         </div>
-        <p class="demo-note"><span class="demo-dot" aria-hidden="true"></span>Illustrated workflow demo</p>
+        <p class="demo-note">Illustrated workflow demo</p>
       </div>
       <div class="office-sheet" id="story-panel" role="tabpanel" aria-labelledby="story-charter" tabindex="0">
         <div class="drawing-column">
@@ -56,7 +68,7 @@
           <div class="story-context"><span class="eyebrow" id="story-category">WhatsApp → booking</span><span class="step-counter" id="step-counter">1 / 7</span></div>
           <blockquote id="story-question">“Is Van Dutch 40 available tomorrow evening?”</blockquote>
           <div class="current-work">
-            <p class="active-role-label"><span class="role-portrait active-role-portrait" id="active-role-portrait" aria-hidden="true"></span><span id="active-role-dot"></span><span id="active-role">Office</span><span class="work-state" id="work-state">Working</span></p>
+            <p class="active-role-label"><span class="role-portrait active-role-portrait" id="active-role-portrait" aria-hidden="true"></span><span id="active-role">Office</span><span class="work-state" id="work-state">Working</span></p>
             <h2 id="step-heading">An enquiry arrives.</h2>
             <p id="step-description">The office picks up the WhatsApp message and passes the request to Sales.</p>
             <div class="result-paper"><span class="result-caption" id="result-caption">Handoff</span><p id="step-result">An enquiry with a yacht and a requested time.</p></div>
