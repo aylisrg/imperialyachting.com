@@ -305,7 +305,7 @@ export function BlogPageClient({ videos, instagramPosts }: BlogPageClientProps) 
                 </div>
                 <div className="text-left">
                   <p className="text-sm font-semibold text-white">
-                    @dubai.yachts.rental
+                    @imperial.yachting.uae
                   </p>
                   <p className="text-[11px] text-pink-400/70">Instagram</p>
                 </div>
@@ -572,7 +572,7 @@ export function BlogPageClient({ videos, instagramPosts }: BlogPageClientProps) 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 flex-wrap">
                       <p className="font-heading text-lg font-bold text-white group-hover:text-pink-300 transition-colors">
-                        @dubai.yachts.rental
+                        @imperial.yachting.uae
                       </p>
                       {mounted && <LivePulse label="Active" />}
                     </div>
@@ -695,7 +695,7 @@ export function BlogPageClient({ videos, instagramPosts }: BlogPageClientProps) 
                       Follow on Instagram
                     </p>
                     <p className="text-[11px] text-white/40">
-                      @dubai.yachts.rental
+                      @imperial.yachting.uae
                     </p>
                   </div>
                   <ExternalLink className="w-4 h-4 text-white/30 ml-2" />
@@ -723,14 +723,14 @@ function InstagramFeedEmbed() {
       </div>
       <div className="text-center">
         <p className="font-heading text-lg font-bold text-white">
-          @dubai.yachts.rental
+          @imperial.yachting.uae
         </p>
         <p className="text-sm text-white/40 mt-1 max-w-xs">
           Follow us on Instagram for daily moments from the water, marina life, and yacht tours.
         </p>
       </div>
       <a
-        href="https://instagram.com/dubai.yachts.rental"
+        href="https://instagram.com/imperial.yachting.uae"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-pink-500 to-purple-600 text-white font-semibold text-sm hover:opacity-90 transition-opacity"

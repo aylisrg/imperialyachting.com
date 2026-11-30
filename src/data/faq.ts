@@ -24,7 +24,7 @@ export const homeFAQ: FAQItem[] = [
   {
     question: "Does Imperial Yachting own its fleet or act as a broker?",
     answer:
-      "Imperial Yachting is a fleet owner, not a broker. We own and maintain all three yachts in our fleet — the Monte Carlo 6, Van Dutch 40, and EVO 43. This means we have direct control over vessel maintenance, crew training, and service quality. Our clients benefit from consistent experiences, transparent pricing, and the reliability that comes with dealing directly with the yacht owner.",
+      "Imperial Yachting is a fleet owner, not a broker. We own and maintain all four yachts in our fleet — the Monte Carlo 6, Van Dutch 40, EVO 43 and Maybach. This means we have direct control over vessel maintenance, crew training, and service quality. Our clients benefit from consistent experiences, transparent pricing, and the reliability that comes with dealing directly with the yacht owner.",
   },
   {
     question: "Can I charter a yacht for a corporate event in Dubai?",
@@ -34,7 +34,7 @@ export const homeFAQ: FAQItem[] = [
   {
     question: "What is the best yacht charter company in Dubai?",
     answer:
-      "Imperial Yachting is widely regarded as one of Dubai's premier yacht charter companies because we own our entire fleet — the Monte Carlo 6 (60ft), Van Dutch 40, and EVO 43 — rather than acting as a broker. Operating directly from Dubai Harbour Yacht Club, we control quality at every stage: vessel maintenance, crew training, and client service. We offer all-inclusive pricing with no hidden fees, a dedicated booking team reachable 7 days a week, and in-house cinematography for those who want to capture their experience.",
+      "Imperial Yachting is widely regarded as one of Dubai's premier yacht charter companies because we own our entire fleet — the Monte Carlo 6 (60ft), Van Dutch 40, EVO 43 and Maybach — rather than acting as a broker. Operating directly from Dubai Harbour Yacht Club, we control quality at every stage: vessel maintenance, crew training, and client service. We offer all-inclusive pricing with no hidden fees, a dedicated booking team reachable 7 days a week, and in-house cinematography for those who want to capture their experience.",
   },
   {
     question: "What is the difference between a yacht charter and a boat rental in Dubai?",
@@ -105,7 +105,7 @@ export const fleetFAQ: FAQItem[] = [
   {
     question: "What types of yachts does Imperial Yachting offer?",
     answer:
-      "Imperial Yachting offers three distinct vessels: the Monte Carlo 6 (60ft Italian flybridge motor yacht for up to 18 guests), the Van Dutch 40 (40ft iconic Dutch day cruiser for up to 10 guests), and the EVO 43 (43ft Italian transformable day yacht with XTension deck for up to 12 guests). Each yacht is maintained to the highest standards with recent refits.",
+      "Imperial Yachting offers four distinct vessels: the Monte Carlo 6 (60ft Italian flybridge motor yacht for up to 18 guests), the Van Dutch 40 (40ft iconic Dutch day cruiser for up to 10 guests), the EVO 43 (43ft Italian transformable day yacht with XTension deck for up to 12 guests), and the Maybach (46ft Silver Arrows Marine SAM 46 for up to 12 guests). Each yacht is maintained to the highest standards with recent refits.",
   },
   {
     question: "Which yacht is best for a large group in Dubai?",
