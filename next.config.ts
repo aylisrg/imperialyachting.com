@@ -69,6 +69,11 @@ const nextConfig: NextConfig = {
     // all paths inside the pages are absolute /SPIS/… Route matching is case-insensitive, so /spis works too.
     { source: "/SPIS", destination: "/SPIS/index.html" },
     { source: "/SPIS/:page(ai-office|booking|imperial)", destination: "/SPIS/:page/index.html" },
+    // Owner cabinets (IY-2750): served by Logbook, shown on this domain. The site strips the
+    // trailing slash, so the cabinet root goes straight to its index.html; everything else
+    // (login, Telegram, docs, chat window) is passed through as is. Session cookie is host-only.
+    { source: "/owner/:yahta(maybach|van-dutch|monte-carlo-60-isc-dubai)", destination: "https://logbook.sazanoff.ru/owner/:yahta/index.html" },
+    { source: "/owner/:path*", destination: "https://logbook.sazanoff.ru/owner/:path*" },
     // IndexNow key verification file, expected at https://<host>/<key>.txt.
     // The key itself is at least 8 hex chars, so this never matches short
     // static files like /robots.txt or /llms.txt.
