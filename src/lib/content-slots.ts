@@ -184,7 +184,8 @@ export function mergeSocialTiles(
       place: "social",
       file_url: v.thumbnailHq || v.thumbnail,
       file_mobile_url: null,
-      poster_url: null,
+      // запасная обложка: у части роликов нет maxresdefault (IY-2586, Дизайнер)
+      poster_url: v.id ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.thumbnail || null,
       poster_mobile_url: null,
       media_type: "video",
       link_url: v.url,

@@ -1,5 +1,6 @@
 import type { ContentSlotRow } from "@/lib/supabase/types";
 import { SOCIAL_TILES_MAX, safeLink } from "@/lib/content-slots";
+import { TileImage } from "./TileImage";
 
 /** IY-2586: "from social" block before the footer: 9:16 tiles with the source label. */
 export function HomeSocial({ slots }: { slots: ContentSlotRow[] }) {
@@ -15,8 +16,7 @@ export function HomeSocial({ slots }: { slots: ContentSlotRow[] }) {
           const label = `${t.source_label ?? ""}${t.source_label && t.caption ? ": " : ""}${t.caption}`;
           const inner = (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={t.file_url} alt="" loading="lazy" decoding="async" />
+              <TileImage src={t.file_url} fallback={t.poster_url} />
               {t.media_type === "video" ? <span className="cs-play" /> : null}
               <span className="m">
                 {t.source_label ? <b>{t.source_label}</b> : null}

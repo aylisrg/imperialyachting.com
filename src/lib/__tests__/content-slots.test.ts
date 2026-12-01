@@ -146,6 +146,7 @@ describe("social tiles with YouTube", () => {
     expect(t.caption).toBe("Imperial Wave");
     expect(t.link_url).toBe("https://www.youtube.com/watch?v=a");
     expect(t.file_url).toBe("hq-a");
+    expect(t.poster_url).toBe("https://i.ytimg.com/vi/a/hqdefault.jpg");
     expect(t.media_type).toBe("video");
   });
   it("skips videos already present as manual tiles (any link form)", () => {
