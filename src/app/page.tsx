@@ -12,6 +12,8 @@ import { HomeStories } from "@/components/content/HomeStories";
 import { ContentBanner } from "@/components/content/ContentBanner";
 import { HomeSocial } from "@/components/content/HomeSocial";
 import { fetchSlots } from "@/lib/content-db";
+import { fetchYouTubeVideos } from "@/lib/youtube";
+import { SOCIAL_TILES_MAX, mergeSocialTiles } from "@/lib/content-slots";
 import { HomeChrome } from "@/components/home/HomeChrome";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import "@/components/home/tokens.css";
@@ -50,12 +52,15 @@ const SVC_KADRY: [string, string][] = [
 ];
 
 export default async function HomePage() {
-  const [heroSlots, storySlots, bannerSlots, socialSlots] = await Promise.all([
+  const [heroSlots, storySlots, bannerSlots, socialManual, youtube] = await Promise.all([
     fetchSlots("hero", 1),
     fetchSlots("story"),
     fetchSlots("banner", 1),
-    fetchSlots("social", 6),
+    fetchSlots("social", SOCIAL_TILES_MAX),
+    fetchYouTubeVideos(12),
   ]);
+  // manual tiles first, then the latest Imperial Wave videos (same feed and cache as the blog)
+  const socialSlots = mergeSocialTiles(socialManual, youtube);
   const hero = heroSlots[0];
   const banner = bannerSlots[0];
   return (

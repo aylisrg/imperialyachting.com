@@ -13,6 +13,7 @@ vi.mock("@/components/home/HomeVideo", () => ({ HomeVideo: () => null }));
 vi.mock("@/components/sections/SpeedboatTransferPromo", () => ({ SpeedboatTransferPromo: () => null }));
 // IY-2586: the home page reads the content slots; none here, so the built-in page renders.
 vi.mock("@/lib/content-db", () => ({ fetchSlots: async () => [] }));
+vi.mock("@/lib/youtube", () => ({ fetchYouTubeVideos: async () => [] }));
 vi.mock("@/components/sections/FAQSection", () => ({ FAQSection: () => null }));
 
 describe("Yacht Sales footer discovery", () => {

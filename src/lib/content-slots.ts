@@ -1,4 +1,5 @@
 import type { BlogPost, BlogPostSection } from "@/data/posts";
+import type { YouTubeVideo } from "@/lib/youtube";
 import type { BlogPostRow, ContentSlotRow } from "@/lib/supabase/types";
 
 /**
@@ -135,4 +136,65 @@ export function mergePosts(base: readonly BlogPost[], fromDb: readonly BlogPost[
   for (const p of base) bySlug.set(p.slug, p);
   for (const p of fromDb) bySlug.set(p.slug, p);
   return [...bySlug.values()].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+}
+
+// ── "From social": manual tiles + YouTube Imperial Wave ───────
+
+export const YOUTUBE_SOURCE_LABEL = "YouTube · Imperial Wave";
+
+/** Video id from a watch / youtu.be / shorts / embed link; null for anything else. */
+export function youtubeId(url: string | null | undefined): string | null {
+  const v = url?.trim();
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    const host = u.hostname.replace(/^(www|m)\./, "");
+    if (host === "youtu.be") return u.pathname.split("/")[1] || null;
+    if (host === "youtube.com") {
+      const w = u.searchParams.get("v");
+      if (w) return w;
+      const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?]+)/);
+      return m ? m[1] : null;
+    }
+  } catch {
+    // not a url
+  }
+  return null;
+}
+
+/**
+ * The tiles of the block: manual ones first in their own order, then the latest YouTube videos
+ * (skipping those already given as manual tiles), at most `max` in all. No videos — manual only.
+ */
+export function mergeSocialTiles(
+  manual: readonly ContentSlotRow[],
+  videos: readonly YouTubeVideo[],
+  max: number = SOCIAL_TILES_MAX,
+): ContentSlotRow[] {
+  const out = manual.slice(0, max);
+  const have = new Set(out.map((t) => youtubeId(t.link_url)).filter((x): x is string => !!x));
+  for (const v of videos) {
+    if (out.length >= max) break;
+    if (!v.id || have.has(v.id)) continue;
+    have.add(v.id);
+    out.push({
+      id: `yt-${v.id}`,
+      place: "social",
+      file_url: v.thumbnailHq || v.thumbnail,
+      file_mobile_url: null,
+      poster_url: null,
+      poster_mobile_url: null,
+      media_type: "video",
+      link_url: v.url,
+      caption: v.title,
+      source_label: YOUTUBE_SOURCE_LABEL,
+      show_from: null,
+      show_to: null,
+      sort_order: 1000 + out.length,
+      active: true,
+      created_at: v.published,
+      updated_at: v.published,
+    });
+  }
+  return out;
 }

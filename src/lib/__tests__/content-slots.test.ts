@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { ContentSlotRow } from "@/lib/supabase/types";
 import type { BlogPost } from "@/data/posts";
 import {
-  dubaiToday, isSlotVisible, selectSlots, pickFirst, safeLink, parseBody, readingMinutes, dbPostToBlogPost, mergePosts,
+  dubaiToday, isSlotVisible, selectSlots, pickFirst, safeLink, parseBody, readingMinutes, dbPostToBlogPost, mergePosts, youtubeId, mergeSocialTiles,
 } from "../content-slots";
 
 function slot(over: Partial<ContentSlotRow> = {}): ContentSlotRow {
@@ -119,5 +119,49 @@ describe("posts from the database", () => {
     expect(out.map((p) => p.slug)).toEqual(["new-one", "old"]);
     expect(out[1].title).toBe("Old (edited)");
     expect(mergePosts([old], [])).toEqual([old]);
+  });
+});
+
+describe("social tiles with YouTube", () => {
+  const manual = (id: string, link: string | null = null, order = 0) => slot({ id, place: "social", link_url: link, sort_order: order, source_label: "Instagram" });
+  const vid = (id: string) => ({ id, title: `Video ${id}`, published: "2026-12-01T00:00:00Z", thumbnail: `t-${id}`, thumbnailHq: `hq-${id}`, url: `https://www.youtube.com/watch?v=${id}`, channelTitle: "Imperial Wave" });
+
+  it("reads the video id from watch, short, shorts and embed links", () => {
+    expect(youtubeId("https://www.youtube.com/watch?v=abc123")).toBe("abc123");
+    expect(youtubeId("https://youtu.be/abc123?si=x")).toBe("abc123");
+    expect(youtubeId("https://m.youtube.com/shorts/abc123")).toBe("abc123");
+    expect(youtubeId("https://youtube.com/embed/abc123")).toBe("abc123");
+    expect(youtubeId("https://t.me/iy/5")).toBeNull();
+    expect(youtubeId("nonsense")).toBeNull();
+    expect(youtubeId(null)).toBeNull();
+  });
+  it("manual tiles keep their order, YouTube fills after them up to the cap", () => {
+    const out = mergeSocialTiles([manual("i1"), manual("t1")], [1, 2, 3, 4, 5, 6].map((n) => vid(`v${n}`)), 6);
+    expect(out.map((t) => t.id)).toEqual(["i1", "t1", "yt-v1", "yt-v2", "yt-v3", "yt-v4"]);
+    expect(out).toHaveLength(6);
+  });
+  it("auto tiles carry the label, the video link, the thumbnail and a play badge", () => {
+    const t = mergeSocialTiles([], [vid("a")])[0];
+    expect(t.source_label).toBe("YouTube · Imperial Wave");
+    expect(t.link_url).toBe("https://www.youtube.com/watch?v=a");
+    expect(t.file_url).toBe("hq-a");
+    expect(t.media_type).toBe("video");
+    expect(t.caption).toBe("Video a");
+  });
+  it("skips videos already present as manual tiles (any link form)", () => {
+    const out = mergeSocialTiles([manual("m1", "https://youtu.be/v1"), manual("m2", "https://www.youtube.com/shorts/v2")], [vid("v1"), vid("v2"), vid("v3")], 6);
+    expect(out.map((t) => t.id)).toEqual(["m1", "m2", "yt-v3"]);
+  });
+  it("does not repeat a video the feed lists twice", () => {
+    expect(mergeSocialTiles([], [vid("a"), vid("a")]).map((t) => t.id)).toEqual(["yt-a"]);
+  });
+  it("manual tiles alone fill the cap: no YouTube added, extras cut", () => {
+    const six = [1, 2, 3, 4, 5, 6, 7].map((n) => manual(`m${n}`));
+    expect(mergeSocialTiles(six, [vid("a")], 6)).toHaveLength(6);
+    expect(mergeSocialTiles(six, [vid("a")], 6).some((t) => t.id === "yt-a")).toBe(false);
+  });
+  it("no videos (fetch failed): manual only; nothing at all: empty", () => {
+    expect(mergeSocialTiles([manual("m1")], []).map((t) => t.id)).toEqual(["m1"]);
+    expect(mergeSocialTiles([], [])).toEqual([]);
   });
 });
