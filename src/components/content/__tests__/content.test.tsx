@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { BlogPost } from "@/data/posts";
 import { PostArticle } from "../PostArticle";
 import { HomeSocial } from "../HomeSocial";
@@ -57,5 +57,68 @@ describe("home content places", () => {
     expect(container.querySelector("source")?.getAttribute("srcset")).toContain("banner-desktop");
     expect(container.querySelector("img")?.getAttribute("src")).toContain("banner-phone");
     expect(container.querySelector("a")).toHaveAttribute("href", "https://imperialyachting.com/fleet");
+  });
+});
+
+describe("story viewer timing", () => {
+  const close = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.matchMedia = ((q: string) => ({ matches: false, media: q })) as unknown as typeof window.matchMedia;
+    HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function () { close(); this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+    close.mockClear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const caption = () => document.querySelector(".cs-dlg .cs-row .cap")?.textContent;
+  const open = (i = 0) => act(() => { fireEvent.click(document.querySelectorAll(".cs-st")[i]); });
+
+  it("moves to the next story after 7 s", () => {
+    render(<HomeStories slots={SAMPLE_STORIES} />);
+    open();
+    expect(caption()).toBe("Charter");
+    act(() => { vi.advanceTimersByTime(6900); });
+    expect(caption()).toBe("Charter");
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(caption()).toBe("Brandwave");
+  });
+  it("holding (after the 250 ms press that counts as viewing) pauses; releasing continues with the time left", () => {
+    render(<HomeStories slots={SAMPLE_STORIES} />);
+    open();
+    act(() => { vi.advanceTimersByTime(3000); });
+    const frame = document.querySelector(".cs-frame")!;
+    act(() => { fireEvent.pointerDown(frame); vi.advanceTimersByTime(300); });
+    act(() => { vi.advanceTimersByTime(20000); });
+    expect(caption()).toBe("Charter");
+    act(() => { fireEvent.pointerUp(frame); });
+    act(() => { vi.advanceTimersByTime(3600); });
+    expect(caption()).toBe("Charter");
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(caption()).toBe("Brandwave");
+  });
+  it("the tap that ends a hold does not page", () => {
+    render(<HomeStories slots={SAMPLE_STORIES} />);
+    open();
+    const frame = document.querySelector(".cs-frame")!;
+    act(() => { fireEvent.pointerDown(frame); vi.advanceTimersByTime(300); fireEvent.pointerUp(frame); });
+    act(() => { fireEvent.click(document.querySelector(".cs-tap.r")!); });
+    expect(caption()).toBe("Charter");
+    act(() => { fireEvent.click(document.querySelector(".cs-tap.r")!); });
+    expect(caption()).toBe("Brandwave");
+  });
+  it("after the last story the viewer closes", () => {
+    render(<HomeStories slots={SAMPLE_STORIES} />);
+    open(SAMPLE_STORIES.length - 1);
+    act(() => { vi.advanceTimersByTime(7100); });
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+  it("shows the sound button only for video stories", () => {
+    const slots = [{ ...SAMPLE_STORIES[0], media_type: "video" as const, file_url: "/a.mp4", poster_url: "/p.jpg" }, SAMPLE_STORIES[1]];
+    render(<HomeStories slots={slots} />);
+    open(0);
+    expect(document.querySelector(".cs-snd")).not.toBeNull();
+    act(() => { fireEvent.click(document.querySelector(".cs-tap.r")!); });
+    expect(document.querySelector(".cs-snd")).toBeNull();
   });
 });

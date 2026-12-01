@@ -38,8 +38,14 @@
 .iyh .cs-frame>img,.iyh .cs-frame>video{width:100%;height:100%;object-fit:contain;display:block}
 .iyh .cs-top{position:fixed;left:50%;transform:translateX(-50%);top:env(safe-area-inset-top);width:min(100vw,calc(100dvh*9/16));padding:10px 12px 0;z-index:3}
 .iyh .cs-bars{display:flex;gap:4px}
-.iyh .cs-bars i{flex:1;height:2px;background:rgba(243,234,219,.35)}
-.iyh .cs-bars i.on{background:var(--bone)}
+.iyh .cs-bars i{flex:1;height:2px;background:rgba(243,234,219,.35);overflow:hidden;display:block}
+.iyh .cs-bars b{display:block;height:100%;background:var(--bone);transform-origin:left;transform:scaleX(0)}
+.iyh .cs-bars b[data-state="done"]{transform:scaleX(1)}
+.iyh .cs-bars b[data-state="active"]{animation:cs-fill linear forwards}
+@keyframes cs-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.iyh .cs-frame{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.iyh .cs-btns{display:flex;align-items:center}
+.iyh .cs-x.cs-snd{margin-right:0;display:flex;align-items:center;justify-content:center}
 .iyh .cs-row{display:flex;justify-content:space-between;align-items:center;text-shadow:0 0 8px #000}
 .iyh .cs-x{width:48px;height:48px;background:none;border:0;color:var(--bone);font-size:28px;cursor:pointer;margin-right:-12px}
 .iyh .cs-tap{position:absolute;top:0;bottom:0;width:35%;background:none;border:0;cursor:pointer;z-index:1}
