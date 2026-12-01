@@ -142,11 +142,11 @@ describe("social tiles with YouTube", () => {
   });
   it("auto tiles carry the label, the video link, the thumbnail and a play badge", () => {
     const t = mergeSocialTiles([], [vid("a")])[0];
-    expect(t.source_label).toBe("YouTube · Imperial Wave");
+    expect(t.source_label).toBe("YouTube");
+    expect(t.caption).toBe("Imperial Wave");
     expect(t.link_url).toBe("https://www.youtube.com/watch?v=a");
     expect(t.file_url).toBe("hq-a");
     expect(t.media_type).toBe("video");
-    expect(t.caption).toBe("Video a");
   });
   it("skips videos already present as manual tiles (any link form)", () => {
     const out = mergeSocialTiles([manual("m1", "https://youtu.be/v1"), manual("m2", "https://www.youtube.com/shorts/v2")], [vid("v1"), vid("v2"), vid("v3")], 6);

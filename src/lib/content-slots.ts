@@ -140,7 +140,9 @@ export function mergePosts(base: readonly BlogPost[], fromDb: readonly BlogPost[
 
 // ── "From social": manual tiles + YouTube Imperial Wave ───────
 
-export const YOUTUBE_SOURCE_LABEL = "YouTube · Imperial Wave";
+/** As in the mockup tile: source on the first line, channel on the second (one line each at 1440). */
+export const YOUTUBE_SOURCE_LABEL = "YouTube";
+export const YOUTUBE_CHANNEL = "Imperial Wave";
 
 /** Video id from a watch / youtu.be / shorts / embed link; null for anything else. */
 export function youtubeId(url: string | null | undefined): string | null {
@@ -186,7 +188,7 @@ export function mergeSocialTiles(
       poster_mobile_url: null,
       media_type: "video",
       link_url: v.url,
-      caption: v.title,
+      caption: YOUTUBE_CHANNEL,
       source_label: YOUTUBE_SOURCE_LABEL,
       show_from: null,
       show_to: null,
