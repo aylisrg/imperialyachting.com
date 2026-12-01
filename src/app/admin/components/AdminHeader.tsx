@@ -13,6 +13,7 @@ import {
   Sparkles,
   Users,
   FileText,
+  Film,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -34,6 +35,7 @@ export function AdminHeader() {
     { label: "Extras", href: "/admin/extras", icon: Sparkles },
     { label: "Leads", href: "/admin/leads", icon: Users },
     { label: "Docs", href: "/admin/documents", icon: FileText },
+    { label: "Контент", href: "/admin/content", icon: Film },
     { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   ];
 

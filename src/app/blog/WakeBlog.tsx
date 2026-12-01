@@ -29,7 +29,14 @@ export function WakeBlog({ posts, videos }: { posts: BlogPost[]; videos: YouTube
         <div className="w-dgrid">
           {posts.map((p) => (
             <Link className="w-dcard" href={`/blog/${p.slug}`} key={p.slug}>
-              <WakeMedia clip={postClip(p.slug)} alt={p.title} />
+              {p.coverImage ? (
+                <div className="w-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="w-cover" src={p.coverImage} alt={p.title} loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+                </div>
+              ) : (
+                <WakeMedia clip={postClip(p.slug)} alt={p.title} />
+              )}
               <span className="cap w-kicker">{p.category} · {formatPostDate(p.datePublished)} · {p.readingMinutes} min</span>
               <h3 className="serif">{p.title}</h3>
               <p>{p.description}</p>

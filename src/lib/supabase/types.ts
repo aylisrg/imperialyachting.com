@@ -331,6 +331,111 @@ export interface Database {
         };
         Relationships: [];
       };
+      content_slots: {
+        Row: {
+          id: string;
+          place: "hero" | "banner" | "story" | "social";
+          file_url: string;
+          file_mobile_url: string | null;
+          poster_url: string | null;
+          poster_mobile_url: string | null;
+          media_type: "image" | "video";
+          link_url: string | null;
+          caption: string;
+          source_label: string | null;
+          show_from: string | null;
+          show_to: string | null;
+          sort_order: number;
+          active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          place: "hero" | "banner" | "story" | "social";
+          file_url: string;
+          file_mobile_url?: string | null;
+          poster_url?: string | null;
+          poster_mobile_url?: string | null;
+          media_type?: "image" | "video";
+          link_url?: string | null;
+          caption?: string;
+          source_label?: string | null;
+          show_from?: string | null;
+          show_to?: string | null;
+          sort_order?: number;
+          active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          place?: "hero" | "banner" | "story" | "social";
+          file_url?: string;
+          file_mobile_url?: string | null;
+          poster_url?: string | null;
+          poster_mobile_url?: string | null;
+          media_type?: "image" | "video";
+          link_url?: string | null;
+          caption?: string;
+          source_label?: string | null;
+          show_from?: string | null;
+          show_to?: string | null;
+          sort_order?: number;
+          active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      blog_posts: {
+        Row: {
+          id: string;
+          slug: string;
+          title: string;
+          description: string;
+          body: string;
+          category: string;
+          author: string;
+          cover_url: string | null;
+          telegram_url: string | null;
+          published_at: string;
+          active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          title: string;
+          description?: string;
+          body?: string;
+          category?: string;
+          author?: string;
+          cover_url?: string | null;
+          telegram_url?: string | null;
+          published_at?: string;
+          active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          slug?: string;
+          title?: string;
+          description?: string;
+          body?: string;
+          category?: string;
+          author?: string;
+          cover_url?: string | null;
+          telegram_url?: string | null;
+          published_at?: string;
+          active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       analytics_reports: {
         Row: {
           id: string;
@@ -951,3 +1056,6 @@ export type SaleMaterialRow = Database["public"]["Tables"]["sale_materials"]["Ro
 export type SaleDownloadRequestRow = Database["public"]["Tables"]["sale_download_requests"]["Row"];
 export type DocumentContactRow = Database["public"]["Tables"]["document_contacts"]["Row"];
 export type DocumentAccessEventRow = Database["public"]["Tables"]["document_access_events"]["Row"];
+
+export type ContentSlotRow = Database["public"]["Tables"]["content_slots"]["Row"];
+export type BlogPostRow = Database["public"]["Tables"]["blog_posts"]["Row"];
