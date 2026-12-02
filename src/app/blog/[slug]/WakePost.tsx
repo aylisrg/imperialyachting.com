@@ -3,6 +3,7 @@ import type { BlogPost } from "@/data/posts";
 import { SITE_CONFIG } from "@/lib/constants";
 import { WakePage } from "@/components/wake/WakePage";
 import { WakeCta, WakeFaq, WakeHead, WakeHero, WakeMedia, WakeSection } from "@/components/wake/blocks";
+import { PostArticle } from "@/components/content/PostArticle";
 import { formatPostDate, postClip, postCtaClip } from "@/components/wake/postClips";
 
 // Layout: Wake redesign (issue #46, design/pages/blog-post @ c0f9dc1). The
@@ -24,15 +25,7 @@ export function WakePost({ post, related }: { post: BlogPost; related: BlogPost[
       </WakeHero>
 
       <WakeSection>
-        <article className="w-post">
-          {post.sections.map((s) => (
-            <section key={s.heading}>
-              <h2 className="serif">{s.heading}</h2>
-              {s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-              {s.bullets?.length ? <ul>{s.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
-            </section>
-          ))}
-        </article>
+        <PostArticle post={post} />
       </WakeSection>
 
       {post.faq?.length ? <WakeFaq items={post.faq} /> : null}

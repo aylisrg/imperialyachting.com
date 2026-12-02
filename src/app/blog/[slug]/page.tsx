@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleSchema, breadcrumbSchema, faqSchema } from "@/components/seo/schemas";
-import { posts, type BlogPost } from "@/data/posts";
+import { posts } from "@/data/posts";
+import { fetchAllPosts } from "@/lib/content-db";
 import { WakePost } from "./WakePost";
 import { SITE_CONFIG } from "@/lib/constants";
 
-function getPost(slug: string): BlogPost | undefined {
-  return posts.find((p) => p.slug === slug);
+// IY-2586: articles added in /admin/content/blog open without a build (dynamicParams stays on).
+export const revalidate = 300;
+
+async function getPost(slug: string) {
+  return (await fetchAllPosts()).find((p) => p.slug === slug);
 }
 
 export function generateStaticParams() {
@@ -20,7 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
 
   if (!post) {
     return {
@@ -45,13 +49,13 @@ export async function generateMetadata({
       publishedTime: post.datePublished,
       modifiedTime: post.dateModified,
       authors: [post.author],
-      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: post.title }],
+      images: [post.coverImage ? { url: post.coverImage, alt: post.title } : { url: "/og-image.jpg", width: 1200, height: 630, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: ["/og-image.jpg"],
+      images: [post.coverImage ?? "/og-image.jpg"],
     },
   };
 }
@@ -62,14 +66,14 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
 
   if (!post) {
     notFound();
   }
 
   const pageUrl = `${SITE_CONFIG.url}/blog/${post.slug}`;
-  const related = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const related = (await fetchAllPosts()).filter((p) => p.slug !== post.slug).slice(0, 2);
 
   return (
     <>

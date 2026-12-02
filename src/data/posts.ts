@@ -19,6 +19,8 @@ export interface BlogPost {
   category: string;
   readingMinutes: number;
   coverImage?: string;
+  /** Post in the IY Telegram channel; no link, no button. */
+  telegramUrl?: string;
   sections: BlogPostSection[];
   faq?: BlogPostFAQ[];
 }

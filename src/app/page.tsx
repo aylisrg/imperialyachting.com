@@ -5,12 +5,23 @@ import { organizationSchema, localBusinessSchema, websiteSchema } from "@/compon
 import { SITE_CONFIG } from "@/lib/constants";
 import { SpeedboatTransferPromo } from "@/components/sections/SpeedboatTransferPromo";
 import { FAQSection } from "@/components/sections/FAQSection";
-import { HOME_FLEET, HOME_HERO_CLIP, builtRefit } from "@/data/home";
+import { HOME_FLEET, HOME_HERO_CLIP, HOME_POSTER_BASE, builtRefit } from "@/data/home";
 import { HomeVideo } from "@/components/home/HomeVideo";
+import { HeroSlotMedia } from "@/components/content/HeroSlotMedia";
+import { HomeStories } from "@/components/content/HomeStories";
+import { ContentBanner } from "@/components/content/ContentBanner";
+import { HomeSocial } from "@/components/content/HomeSocial";
+import { fetchSlots } from "@/lib/content-db";
+import { fetchYouTubeVideos } from "@/lib/youtube";
+import { SOCIAL_TILES_MAX, mergeSocialTiles } from "@/lib/content-slots";
 import { HomeChrome } from "@/components/home/HomeChrome";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import "@/components/home/tokens.css";
 import "@/components/home/home.css";
+import "@/components/content/content.css";
+
+// IY-2586: hero, stories, banner and "from social" come from /admin/content; a minute is the longest a new file waits.
+export const revalidate = 60;
 
 // Display serif for the home redesign (issue #46). Self-hosted by next/font, scoped to this route.
 const cormorant = Cormorant_Garamond({
@@ -40,7 +51,18 @@ const SVC_KADRY: [string, string][] = [
   ["speedboat", "Van Dutch 40 against the Dubai skyline"],
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [heroSlots, storySlots, bannerSlots, socialManual, youtube] = await Promise.all([
+    fetchSlots("hero", 1),
+    fetchSlots("story"),
+    fetchSlots("banner", 1),
+    fetchSlots("social", SOCIAL_TILES_MAX),
+    fetchYouTubeVideos(12),
+  ]);
+  // manual tiles first, then the latest Imperial Wave videos (same feed and cache as the blog)
+  const socialSlots = mergeSocialTiles(socialManual, youtube);
+  const hero = heroSlots[0];
+  const banner = bannerSlots[0];
   return (
     <div className={`iyh ${cormorant.variable}`}>
       <JsonLd data={organizationSchema()} />
@@ -52,7 +74,18 @@ export default function HomePage() {
 
       <section className="hero">
         <div className="v">
-          <HomeVideo clip={HOME_HERO_CLIP} hero alt="Van Dutch 40 at speed off Dubai Harbour" />
+          {hero ? (
+            <HeroSlotMedia
+              desktop={hero.file_url}
+              mobile={hero.file_mobile_url}
+              posterDesktop={hero.poster_url}
+              posterMobile={hero.poster_mobile_url}
+              alt={hero.caption || "Imperial Yachting"}
+              fallbackPoster={`${HOME_POSTER_BASE}/${HOME_HERO_CLIP}.jpg`}
+            />
+          ) : (
+            <HomeVideo clip={HOME_HERO_CLIP} hero alt="Van Dutch 40 at speed off Dubai Harbour" />
+          )}
         </div>
         <div className="shade" />
         <div className="tag">A Dubai Harbour yacht house. We own and run every vessel we put to sea.</div>
@@ -67,6 +100,9 @@ export default function HomePage() {
           <span>Scroll</span>
         </div>
       </section>
+
+      <HomeStories slots={storySlots} />
+      {banner ? <ContentBanner slot={banner} /> : null}
 
       <section className="man">
         <div className="frame"><HomeVideo clip="vd40-aerial" alt="Van Dutch 40 from above" /></div>
@@ -156,6 +192,7 @@ export default function HomePage() {
       </section>
 
       <div className="iyh-legacy"><FAQSection /></div>
+      <HomeSocial slots={socialSlots} />
       </main>
       <footer className="facts">
         <div className="g">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_CONFIG } from "@/lib/constants";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { WakeBlog } from "./WakeBlog";
-import { posts } from "@/data/posts";
+import { fetchAllPosts } from "@/lib/content-db";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, itemListSchema } from "@/components/seo/schemas";
 
@@ -27,10 +27,10 @@ export const metadata: Metadata = {
 };
 
 // Revalidate the page every hour to pick up new YouTube videos
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export default async function BlogPage() {
-  const videos = await fetchYouTubeVideos(12);
+  const [videos, posts] = await Promise.all([fetchYouTubeVideos(12), fetchAllPosts()]);
 
   return (
     <>
