@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { videoAllowed } from "@/components/home/HomeVideo";
+import { playWhileOnScreen, videoAllowed } from "@/components/home/HomeVideo";
 
 interface Props {
   /** 16:9 video (desktop) */
@@ -56,6 +56,12 @@ export function HeroSlotMedia({ desktop, mobile, posterDesktop, posterMobile, al
     v.load();
     v.play().catch(() => {});
   }, [src]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !videoAllowed()) return;
+    return playWhileOnScreen(v);
+  }, []);
 
   const pd = posterDesktop || fallbackPoster;
   return (
