@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
     // (login, Telegram, docs, chat window) is passed through as is. Session cookie is host-only.
     { source: "/owner/:yahta(maybach|van-dutch|monte-carlo-60-isc-dubai)", destination: "https://logbook.sazanoff.ru/owner/:yahta/index.html" },
     { source: "/owner/:path*", destination: "https://logbook.sazanoff.ru/owner/:path*" },
+    // Issue and revoke of the owner's AI (MCP) key from the cabinet page (IY-2831).
+    { source: "/api/mcp/:action(klyuch|otozvat)", destination: "https://logbook.sazanoff.ru/api/mcp/:action" },
     // IndexNow key verification file, expected at https://<host>/<key>.txt.
     // The key itself is at least 8 hex chars, so this never matches short
     // static files like /robots.txt or /llms.txt.
