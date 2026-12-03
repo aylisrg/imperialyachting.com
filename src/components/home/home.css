@@ -91,7 +91,7 @@
 .iyh .facts .g{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .iyh .facts .g>div{border-left:1px solid var(--line-light);padding-left:18px}
 .iyh .facts .g p{margin-top:10px;font-size:15px}
-.iyh .facts .big{font-size:21vw;line-height:.8;margin-top:80px;letter-spacing:.02em;color:var(--teal)}
+.iyh .facts .big{font-size:calc((100vw - 128px)/4.65);line-height:.8;margin-top:80px;letter-spacing:.02em;color:var(--teal)}
 @media (max-width:768px){
  .iyh nav{padding:0 20px;height:64px;mix-blend-mode:normal}
  .iyh nav ul,.iyh nav>.cap{display:none}

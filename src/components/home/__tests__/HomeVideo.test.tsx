@@ -55,3 +55,42 @@ describe("clipWidth — the clip fits the frame it fills (IY-1680)", () => {
     expect(clipWidth({ width: 400, height: 500 }, 2)).toBe(1920);
   });
 });
+
+describe("playWhileOnScreen — a clip starts again after it comes back (IY-510)", () => {
+  it("plays on return to the screen, after a browser pause, and not while off screen", async () => {
+    vi.useFakeTimers();
+    let seen: (on: boolean) => void = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
+          seen = (on) => cb([{ isIntersecting: on }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { playWhileOnScreen } = await import("../HomeVideo");
+    const v = document.createElement("video");
+    const play = vi.fn(() => Promise.resolve());
+    const pause = vi.fn(() => void v.dispatchEvent(new Event("pause")));
+    Object.assign(v, { play, pause });
+    const stop = playWhileOnScreen(v);
+
+    seen(true);
+    expect(play).toHaveBeenCalledTimes(1);
+    seen(false);
+    vi.advanceTimersByTime(1000);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledTimes(1);
+    seen(true);
+    expect(play).toHaveBeenCalledTimes(2);
+    v.dispatchEvent(new Event("pause"));
+    vi.advanceTimersByTime(1000);
+    expect(play).toHaveBeenCalledTimes(3);
+
+    stop();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

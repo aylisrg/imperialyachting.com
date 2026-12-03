@@ -81,6 +81,39 @@ function enqueue(job: Job): () => void {
   };
 }
 
+/**
+ * Plays the clip while its frame is on screen and pauses it otherwise (IY-510). Browsers also
+ * stop a clip on their own (scrolled away, tab hidden, power saving) and do not always start it
+ * again, so every return to the screen asks to play once more — the hero clip included.
+ */
+export function playWhileOnScreen(v: HTMLVideoElement): () => void {
+  let seen = false;
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const resume = () => {
+    if (seen && !document.hidden) v.play()?.catch(() => {});
+  };
+  const onPause = () => {
+    clearTimeout(t);
+    t = setTimeout(resume, 300);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      seen = e.isIntersecting;
+      if (seen) resume();
+      else v.pause();
+    }
+  });
+  io.observe(v);
+  v.addEventListener("pause", onPause);
+  document.addEventListener("visibilitychange", resume);
+  return () => {
+    clearTimeout(t);
+    io.disconnect();
+    v.removeEventListener("pause", onPause);
+    document.removeEventListener("visibilitychange", resume);
+  };
+}
+
 interface Props {
   clip: string;
   alt: string;
@@ -127,28 +160,25 @@ export function HomeVideo({ clip, alt, hero = false, sizes = "100vw", eager = fa
         cancel?.();
       };
     }
-    // Non-hero clips queue up as their section comes within one screen of the viewport;
-    // they play only while on screen.
+    // Non-hero clips queue up as their section comes within one screen of the viewport.
     const near = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) ask();
       },
       { rootMargin: "0px 0px 100% 0px" },
     );
-    const on = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) v.play().catch(() => {});
-        else v.pause();
-      }
-    });
     near.observe(v);
-    on.observe(v);
     return () => {
       near.disconnect();
-      on.disconnect();
       cancel?.();
     };
   }, [hero, aspect]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !HOME_CLIP_BASE || !videoAllowed()) return;
+    return playWhileOnScreen(v);
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
