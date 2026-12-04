@@ -1,7 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { SITE_CONFIG } from "@/lib/constants";
 import { termsSections, termsLastUpdated } from "@/data/terms";
-import { homeFAQ, fleetFAQ, charterFAQ, managementFAQ } from "@/data/faq";
+import { buildHomeFAQ, fleetFAQ, charterFAQ, managementFAQ } from "@/data/faq";
+import { fetchAllYachts } from "@/lib/yachts-db";
+import { sanitizeText } from "@/lib/mcp/sanitize";
 import type { FAQItem } from "@/types/common";
 
 function renderTermsMarkdown(): string {
@@ -38,9 +40,13 @@ function companyInfo() {
   };
 }
 
-function renderFaqMarkdown(): string {
+async function renderFaqMarkdown(): Promise<string> {
+  // Prices in the general FAQ follow the fleet records; without them the
+  // answers are served with no numbers rather than with stale ones.
+  const yachts = await fetchAllYachts().catch(() => []);
+  const named = yachts.map((yacht) => ({ ...yacht, name: sanitizeText(yacht.name, 200) }));
   const groups: [string, FAQItem[]][] = [
-    ["General", homeFAQ],
+    ["General", buildHomeFAQ(named)],
     ["Fleet", fleetFAQ],
     ["Charter", charterFAQ],
     ["Yacht Management", managementFAQ],
@@ -59,8 +65,8 @@ function renderFaqMarkdown(): string {
 
 /**
  * Registers the read-only reference resources: terms of service, company
- * info, and FAQ. These are static/derived content, not DB-backed, so no
- * sanitization is applied — they are first-party copy, not user input.
+ * info, and FAQ. These are first-party copy; the only DB-backed part is the
+ * yacht names and prices in the FAQ, and the names are sanitized.
  */
 export function registerImperialResources(server: McpServer): void {
   server.registerResource(
@@ -117,7 +123,7 @@ export function registerImperialResources(server: McpServer): void {
         {
           uri: uri.href,
           mimeType: "text/markdown",
-          text: renderFaqMarkdown(),
+          text: await renderFaqMarkdown(),
         },
       ],
     })

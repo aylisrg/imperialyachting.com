@@ -1,6 +1,6 @@
 import { SALES_CONTACT, SITE_CONFIG } from "@/lib/constants";
-import { getHourlyRate } from "@/lib/pricing";
-import { homeFAQ } from "@/data/faq";
+import { getLowestPrice } from "@/lib/pricing";
+import { buildHomeFAQ } from "@/data/faq";
 import type { Yacht } from "@/types/yacht";
 import type { Destination } from "@/types/common";
 import type { SaleListing } from "@/types/sale";
@@ -21,8 +21,9 @@ export interface LlmsInput {
 }
 
 function yachtFromPrice(yacht: Yacht): string {
-  const rate = getHourlyRate(yacht.pricing);
-  return rate !== null ? `from AED ${rate.toLocaleString("en-US")}/hr` : "price on request";
+  // Same "from" price as the fleet card: hourly first, otherwise per day.
+  const price = getLowestPrice(yacht.pricing);
+  return price !== null ? `from AED ${price.amount.toLocaleString("en-US")}${price.unit}` : "price on request";
 }
 
 function fleetLine(yacht: Yacht): string {
@@ -249,9 +250,9 @@ function fullDestinationsSection(destinations: Destination[]): string {
     .join("\n\n");
 }
 
-function faqSection(): string {
+function faqSection(yachts: Yacht[]): string {
   const lines = ["## FAQ", ""];
-  for (const item of homeFAQ) {
+  for (const item of buildHomeFAQ(yachts)) {
     lines.push(`**Q: ${item.question}**`, "", `A: ${item.answer}`, "");
   }
   return lines.join("\n");
@@ -282,7 +283,7 @@ export function buildLlmsFullTxt(input: LlmsInput): string {
     "",
     BOOKING_SECTION,
     "",
-    faqSection(),
+    faqSection(yachts),
     aiAgentsSection(),
     "",
     contactSection(),

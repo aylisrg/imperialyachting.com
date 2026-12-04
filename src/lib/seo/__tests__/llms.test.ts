@@ -83,6 +83,12 @@ describe("buildLlmsTxt", () => {
     expect(out).toContain("## Contact");
   });
 
+  it("shows the day rate of a yacht that has no hourly rate, as her card does", () => {
+    const dayOnly = { ...fixtureYachts[0], pricing: [{ ...fixtureYachts[0].pricing[0], hourly: null, daily: 15000 }] };
+    const out = buildLlmsTxt({ yachts: [dayOnly], destinations: [] });
+    expect(out).toContain("from AED 15,000/day");
+  });
+
   it("falls back gracefully when no data is available", () => {
     const out = buildLlmsTxt({ yachts: [], destinations: [] });
     expect(out).toContain("temporarily unavailable");

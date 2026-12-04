@@ -3,7 +3,11 @@ import { SITE_CONFIG } from "@/lib/constants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, serviceSchema, breadcrumbSchema } from "@/components/seo/schemas";
 import { charterFAQ } from "@/data/faq";
+import { fetchAllYachts } from "@/lib/yachts-db";
+import { getDailyRate } from "@/lib/pricing";
 import { CharterPageContent } from "./CharterPageContent";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Yacht Charter Dubai — Hourly, Daily & Weekly Rentals",
@@ -25,7 +29,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CharterPage() {
+export default async function CharterPage() {
+  // "Day Charter — starting from" follows the day rates on the yacht pages (IY-2074).
+  const dayRates = (await fetchAllYachts())
+    .map((yacht) => getDailyRate(yacht.pricing))
+    .filter((rate): rate is number => rate !== null);
+  const dayPriceFrom =
+    dayRates.length > 0 ? `AED ${Math.min(...dayRates).toLocaleString("en-US")}` : undefined;
+
   return (
     <>
       <JsonLd data={faqSchema(charterFAQ)} />
@@ -46,7 +57,7 @@ export default function CharterPage() {
           { name: "Yacht Charter Dubai", url: "/services/charter" },
         ])}
       />
-      <CharterPageContent />
+      <CharterPageContent dayPriceFrom={dayPriceFrom} />
     </>
   );
 }

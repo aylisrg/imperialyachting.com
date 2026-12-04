@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildYachtFAQ, fleetFAQ } from "../faq";
+import { buildHomeFAQ, buildYachtFAQ, fleetFAQ } from "../faq";
 
 const SAMPLE_YACHT = {
   name: "Monte Carlo 6",
@@ -66,5 +66,51 @@ describe("buildYachtFAQ", () => {
     delete (rest as Partial<typeof SAMPLE_YACHT>).cabins;
     const [capacityItem] = buildYachtFAQ(rest);
     expect(capacityItem.answer).not.toContain("cabin");
+  });
+});
+
+describe("buildHomeFAQ prices follow the yacht records (IY-2074)", () => {
+  const season = (hourly: number | null, daily: number | null) => ({
+    season: "Regular",
+    period: "",
+    hourly,
+    daily,
+    weekly: null,
+    monthly: null,
+  });
+  const fleet = [
+    { slug: "vd-40", name: "Van Dutch 40", pricing: [season(1000, 13000)] },
+    { slug: "monte-carlo-6", name: "Moneta", pricing: [season(2000, 18000)] },
+    { slug: "evo4", name: "Evo 43", pricing: [season(null, 15000)] },
+    { slug: "maybach", name: "Maybach", pricing: [season(1500, null)] },
+  ];
+  const answer = (items: { question: string; answer: string }[], word: string) =>
+    items.find((item) => item.question.includes(word))!.answer;
+
+  it("lists each yacht with exactly the rates it has", () => {
+    const cost = answer(buildHomeFAQ(fleet), "cost of renting");
+    expect(cost).toContain("Van Dutch 40 — AED 1,000 per hour or AED 13,000 per day;");
+    expect(cost).toContain("Moneta (Monte Carlo 6) — AED 2,000 per hour or AED 18,000 per day;");
+    expect(cost).toContain("Evo 43 — AED 15,000 per day;");
+    expect(cost).toContain("Maybach — AED 1,500 per hour.");
+    expect(cost).toContain("from AED 13,000 to AED 18,000 per day");
+  });
+
+  it("takes the birthday price from the lowest hourly rate", () => {
+    expect(answer(buildHomeFAQ(fleet), "birthday")).toContain(
+      "start from AED 1,000 per hour (Van Dutch 40)"
+    );
+  });
+
+  it("follows a changed rate and marks differing seasons with from", () => {
+    const changed = [{ ...fleet[0], pricing: [season(1200, 14000), season(1400, 16000)] }];
+    expect(answer(buildHomeFAQ(changed), "cost of renting")).toContain(
+      "Van Dutch 40 — from AED 1,200 per hour or from AED 14,000 per day."
+    );
+  });
+
+  it("states no price at all when the fleet is unavailable", () => {
+    const text = buildHomeFAQ([]).map((item) => item.answer).join(" ");
+    expect(text).not.toMatch(/AED \d/);
   });
 });

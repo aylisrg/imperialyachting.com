@@ -129,7 +129,7 @@ export async function listYachts(
         .map(
           (c) =>
             `- ${c.name} (${c.slug}): up to ${c.capacity} guests, ${
-              c.hourlyRate != null ? `from AED ${c.hourlyRate}/hr` : "price on request"
+              c.fromPrice != null ? `from AED ${c.fromPrice.amount}${c.fromPrice.unit}` : "price on request"
             }. ${c.url}`
         )
         .join("\n")

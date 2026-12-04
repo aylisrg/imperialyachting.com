@@ -1,62 +1,131 @@
 import { FAQItem } from "@/types/common";
+import { getDailyRate, getHourlyRate } from "@/lib/pricing";
+import type { Yacht } from "@/types/yacht";
 
-export const homeFAQ: FAQItem[] = [
-  {
-    question: "What is the cost of renting a yacht in Dubai?",
-    answer:
-      "Yacht charter prices in Dubai range from AED 12,000 to AED 52,000 per day depending on the vessel, season, and duration. Imperial Yachting offers competitive rates starting at AED 12,000/day for our Van Dutch 40 and up to AED 20,000/day for the flagship Monte Carlo 6. We offer daily, weekly, and monthly rates with significant discounts for longer charters. All prices include crew, fuel, and basic amenities.",
-  },
-  {
-    question: "Where do Imperial Yachting yachts depart from?",
-    answer:
-      "All Imperial Yachting vessels are berthed at Dubai Harbour Yacht Club, one of Dubai's newest and most prestigious marinas located between Palm Jumeirah and Bluewaters Island. The marina offers convenient parking and easy access for guests. Dubai Harbour is ideally positioned for cruises along the Palm Jumeirah, Dubai Marina skyline, Ain Dubai, and the World Islands.",
-  },
-  {
-    question: "What is included in a yacht charter with Imperial Yachting?",
-    answer:
-      "Every Imperial Yachting charter is fully crewed and all-inclusive. Your charter includes a professional captain and crew, fuel for standard cruising routes, fresh towels, ice, soft drinks, WiFi, premium sound system, and water sports equipment. Our Monte Carlo 6 also features an E-Foil, BBQ grill, and Bose 5.1 surround sound. Additional catering, decorations, and water sports can be arranged upon request.",
-  },
-  {
-    question: "How far in advance should I book a yacht in Dubai?",
-    answer:
-      "We recommend booking at least 48 hours in advance for day charters and 1-2 weeks ahead for peak season dates (October through April). New Year's Eve and major holidays should be booked at least 1 month in advance as demand is extremely high. For monthly charters, we suggest reaching out 2-3 weeks before your desired start date to ensure availability.",
-  },
-  {
-    question: "Does Imperial Yachting own its fleet or act as a broker?",
-    answer:
-      "Imperial Yachting is a fleet owner, not a broker. We own and maintain all four yachts in our fleet — the Monte Carlo 6, Van Dutch 40, EVO 43 and Maybach. This means we have direct control over vessel maintenance, crew training, and service quality. Our clients benefit from consistent experiences, transparent pricing, and the reliability that comes with dealing directly with the yacht owner.",
-  },
-  {
-    question: "Can I charter a yacht for a corporate event in Dubai?",
-    answer:
-      "Yes, Imperial Yachting specializes in corporate yacht charters in Dubai. Our Monte Carlo 6 accommodates up to 18 guests, perfect for executive retreats, team building events, client entertainment, and product launches. We offer customized corporate packages including branded setups, premium catering, photography, and videography services through our in-house Cinematographic Bureau.",
-  },
-  {
-    question: "What is the best yacht charter company in Dubai?",
-    answer:
-      "Imperial Yachting is widely regarded as one of Dubai's premier yacht charter companies because we own our entire fleet — the Monte Carlo 6 (60ft), Van Dutch 40, EVO 43 and Maybach — rather than acting as a broker. Operating directly from Dubai Harbour Yacht Club, we control quality at every stage: vessel maintenance, crew training, and client service. We offer all-inclusive pricing with no hidden fees, a dedicated booking team reachable 7 days a week, and in-house cinematography for those who want to capture their experience.",
-  },
-  {
-    question: "What is the difference between a yacht charter and a boat rental in Dubai?",
-    answer:
-      "A yacht charter in Dubai typically refers to a fully crewed, all-inclusive experience aboard a luxury motor yacht. The price includes a professional captain, crew, fuel, beverages, and amenities. A 'boat rental' often implies a self-drive or bareboat arrangement, which requires an operator's licence and is less common for luxury vessels in Dubai. Imperial Yachting provides crewed charters only, ensuring guests enjoy a premium, stress-free experience.",
-  },
-  {
-    question: "Is it worth renting a yacht for a birthday party in Dubai?",
-    answer:
-      "Absolutely. A birthday party on a yacht in Dubai is one of the most memorable ways to celebrate. You get a private venue with stunning views of the Dubai Marina skyline, Palm Jumeirah, and Ain Dubai. Imperial Yachting handles all logistics — decoration, catering coordination, sound system, and a professional crew. Groups of 10-18 guests fit comfortably on our fleet. Prices for a 4-hour birthday charter start from AED 12,000, making it competitive with private event venues.",
-  },
-  {
-    question: "Can I do a sunset cruise in Dubai from Dubai Harbour?",
-    answer:
-      "Yes. Dubai Harbour is one of the best departure points for sunset cruises because it sits between Palm Jumeirah and Bluewaters Island, giving unobstructed views westward across the Arabian Gulf. The best sunset viewing window is roughly 17:30–19:00 (exact times vary by season). A 2-hour sunset cruise aboard the Van Dutch 40 or EVO 43 is a popular choice, covering the Palm Jumeirah coastline and Dubai Marina skyline with the sun setting behind the Abu Dhabi horizon.",
-  },
-  {
-    question: "What are the best places to visit on a yacht in Dubai?",
-    answer:
-      "The most popular yacht destinations from Dubai Harbour include: Palm Jumeirah (iconic frond beaches and the Atlantis hotel view), Dubai Marina skyline (passing JBR Beach and the densest skyscraper skyline in the world), Ain Dubai on Bluewaters Island (the world's largest observation wheel), World Islands (archipelago shaped like a world map, great for anchoring), and the open waters of the Arabian Gulf for swimming and water sports. For longer charters, Abu Dhabi and Musandam (Oman) are reachable.",
-  },
-];
+type PricedYacht = Pick<Yacht, "slug" | "name" | "pricing">;
+
+// The FAQ calls this yacht by its model, her page by her name (IY-2074).
+const MODEL_ALIAS: Record<string, string> = { "monte-carlo-6": "Monte Carlo 6" };
+
+const aed = (amount: number) => `AED ${amount.toLocaleString("en-US")}`;
+
+function faqName(yacht: PricedYacht): string {
+  const alias = MODEL_ALIAS[yacht.slug];
+  return alias && !yacht.name.includes(alias) ? `${yacht.name} (${alias})` : yacht.name;
+}
+
+/** "from " when seasons differ, so a single number is never presented as the only one. */
+function fromPrefix(values: (number | null)[]): string {
+  return new Set(values.filter((v) => v !== null)).size > 1 ? "from " : "";
+}
+
+function priceLine(yacht: PricedYacht): string | null {
+  const hourly = getHourlyRate(yacht.pricing);
+  const daily = getDailyRate(yacht.pricing);
+  const parts: string[] = [];
+  if (hourly !== null) {
+    parts.push(`${fromPrefix(yacht.pricing.map((p) => p.hourly))}${aed(hourly)} per hour`);
+  }
+  if (daily !== null) {
+    parts.push(`${fromPrefix(yacht.pricing.map((p) => p.daily))}${aed(daily)} per day`);
+  }
+  return parts.length > 0 ? `${faqName(yacht)} — ${parts.join(" or ")}` : null;
+}
+
+function costAnswer(yachts: PricedYacht[]): string {
+  const lines = yachts.map(priceLine).filter((line): line is string => line !== null);
+  const days = yachts
+    .map((yacht) => getDailyRate(yacht.pricing))
+    .filter((rate): rate is number => rate !== null);
+  let prices =
+    "Yacht charter prices in Dubai depend on the vessel, season, and duration. See our Fleet page for the current rate of each yacht.";
+  if (lines.length > 0) {
+    const low = Math.min(...days);
+    const high = Math.max(...days);
+    const range =
+      days.length === 0
+        ? ""
+        : low === high
+          ? ` Day charters on our fleet are ${aed(low)} per day.`
+          : ` Day charters on our fleet range from ${aed(low)} to ${aed(high)} per day.`;
+    prices = `Imperial Yachting charter prices in Dubai depend on the vessel, season, and duration: ${lines.join("; ")}.${range}`;
+  }
+  return `${prices} We offer daily, weekly, and monthly rates with significant discounts for longer charters. All prices include crew, fuel, and basic amenities.`;
+}
+
+function birthdayPriceSentence(yachts: PricedYacht[]): string {
+  let cheapest: { yacht: PricedYacht; rate: number } | null = null;
+  for (const yacht of yachts) {
+    const rate = getHourlyRate(yacht.pricing);
+    if (rate !== null && (cheapest === null || rate < cheapest.rate)) cheapest = { yacht, rate };
+  }
+  return cheapest
+    ? ` Hourly charter rates start from ${aed(cheapest.rate)} per hour (${faqName(cheapest.yacht)}), making it competitive with private event venues.`
+    : "";
+}
+
+/**
+ * Home page FAQ. Prices come from the same yacht records the fleet cards and
+ * yacht pages render, so the answers cannot drift from them (IY-2074).
+ */
+export function buildHomeFAQ(yachts: PricedYacht[]): FAQItem[] {
+  return [
+    {
+      question: "What is the cost of renting a yacht in Dubai?",
+      answer: costAnswer(yachts),
+    },
+    {
+      question: "Where do Imperial Yachting yachts depart from?",
+      answer:
+        "All Imperial Yachting vessels are berthed at Dubai Harbour Yacht Club, one of Dubai's newest and most prestigious marinas located between Palm Jumeirah and Bluewaters Island. The marina offers convenient parking and easy access for guests. Dubai Harbour is ideally positioned for cruises along the Palm Jumeirah, Dubai Marina skyline, Ain Dubai, and the World Islands.",
+    },
+    {
+      question: "What is included in a yacht charter with Imperial Yachting?",
+      answer:
+        "Every Imperial Yachting charter is fully crewed and all-inclusive. Your charter includes a professional captain and crew, fuel for standard cruising routes, fresh towels, ice, soft drinks, WiFi, premium sound system, and water sports equipment. Our Monte Carlo 6 also features an E-Foil, BBQ grill, and Bose 5.1 surround sound. Additional catering, decorations, and water sports can be arranged upon request.",
+    },
+    {
+      question: "How far in advance should I book a yacht in Dubai?",
+      answer:
+        "We recommend booking at least 48 hours in advance for day charters and 1-2 weeks ahead for peak season dates (October through April). New Year's Eve and major holidays should be booked at least 1 month in advance as demand is extremely high. For monthly charters, we suggest reaching out 2-3 weeks before your desired start date to ensure availability.",
+    },
+    {
+      question: "Does Imperial Yachting own its fleet or act as a broker?",
+      answer:
+        "Imperial Yachting is a fleet owner, not a broker. We own and maintain all four yachts in our fleet — the Monte Carlo 6, Van Dutch 40, EVO 43 and Maybach. This means we have direct control over vessel maintenance, crew training, and service quality. Our clients benefit from consistent experiences, transparent pricing, and the reliability that comes with dealing directly with the yacht owner.",
+    },
+    {
+      question: "Can I charter a yacht for a corporate event in Dubai?",
+      answer:
+        "Yes, Imperial Yachting specializes in corporate yacht charters in Dubai. Our Monte Carlo 6 accommodates up to 18 guests, perfect for executive retreats, team building events, client entertainment, and product launches. We offer customized corporate packages including branded setups, premium catering, photography, and videography services through our in-house Cinematographic Bureau.",
+    },
+    {
+      question: "What is the best yacht charter company in Dubai?",
+      answer:
+        "Imperial Yachting is widely regarded as one of Dubai's premier yacht charter companies because we own our entire fleet — the Monte Carlo 6 (60ft), Van Dutch 40, EVO 43 and Maybach — rather than acting as a broker. Operating directly from Dubai Harbour Yacht Club, we control quality at every stage: vessel maintenance, crew training, and client service. We offer all-inclusive pricing with no hidden fees, a dedicated booking team reachable 7 days a week, and in-house cinematography for those who want to capture their experience.",
+    },
+    {
+      question: "What is the difference between a yacht charter and a boat rental in Dubai?",
+      answer:
+        "A yacht charter in Dubai typically refers to a fully crewed, all-inclusive experience aboard a luxury motor yacht. The price includes a professional captain, crew, fuel, beverages, and amenities. A 'boat rental' often implies a self-drive or bareboat arrangement, which requires an operator's licence and is less common for luxury vessels in Dubai. Imperial Yachting provides crewed charters only, ensuring guests enjoy a premium, stress-free experience.",
+    },
+    {
+      question: "Is it worth renting a yacht for a birthday party in Dubai?",
+      answer:
+        `Absolutely. A birthday party on a yacht in Dubai is one of the most memorable ways to celebrate. You get a private venue with stunning views of the Dubai Marina skyline, Palm Jumeirah, and Ain Dubai. Imperial Yachting handles all logistics — decoration, catering coordination, sound system, and a professional crew. Groups of 10-18 guests fit comfortably on our fleet.${birthdayPriceSentence(yachts)}`,
+    },
+    {
+      question: "Can I do a sunset cruise in Dubai from Dubai Harbour?",
+      answer:
+        "Yes. Dubai Harbour is one of the best departure points for sunset cruises because it sits between Palm Jumeirah and Bluewaters Island, giving unobstructed views westward across the Arabian Gulf. The best sunset viewing window is roughly 17:30–19:00 (exact times vary by season). A 2-hour sunset cruise aboard the Van Dutch 40 or EVO 43 is a popular choice, covering the Palm Jumeirah coastline and Dubai Marina skyline with the sun setting behind the Abu Dhabi horizon.",
+    },
+    {
+      question: "What are the best places to visit on a yacht in Dubai?",
+      answer:
+        "The most popular yacht destinations from Dubai Harbour include: Palm Jumeirah (iconic frond beaches and the Atlantis hotel view), Dubai Marina skyline (passing JBR Beach and the densest skyscraper skyline in the world), Ain Dubai on Bluewaters Island (the world's largest observation wheel), World Islands (archipelago shaped like a world map, great for anchoring), and the open waters of the Arabian Gulf for swimming and water sports. For longer charters, Abu Dhabi and Musandam (Oman) are reachable.",
+    },
+  ];
+}
 
 export interface YachtFAQInput {
   name: string;
@@ -110,7 +179,7 @@ export const fleetFAQ: FAQItem[] = [
   {
     question: "Which yacht is best for a large group in Dubai?",
     answer:
-      "The Monte Carlo 6 is our largest yacht, accommodating up to 18 guests with 3 cabins, 4 showers, and a spacious flybridge. It's ideal for birthday parties, corporate events, and large group celebrations. For smaller intimate gatherings of up to 10-12 guests, the Van Dutch 40 or EVO 43 offer stylish alternatives.",
+      "The Monte Carlo 6 is our largest yacht, accommodating up to 18 guests with 3 cabins, 4 showers, and a spacious flybridge. It's ideal for birthday parties, corporate events, and large group celebrations. For smaller intimate gatherings of up to 10-12 guests, the Van Dutch 40, EVO 43 or Maybach offer stylish alternatives.",
   },
   {
     question: "Are the yachts available for overnight charters?",

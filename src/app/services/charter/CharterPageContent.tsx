@@ -83,7 +83,7 @@ const processSteps = [
   },
 ];
 
-export function CharterPageContent() {
+export function CharterPageContent({ dayPriceFrom }: { dayPriceFrom?: string }) {
   return (
     <>
       {/* Hero */}
@@ -161,7 +161,7 @@ export function CharterPageContent() {
                     Starting from
                   </span>
                   <p className="mt-1 font-heading text-xl font-bold text-gold-400">
-                    {type.priceFrom}
+                    {type.title === "Day Charter" && dayPriceFrom ? dayPriceFrom : type.priceFrom}
                   </p>
                 </div>
               </Reveal>
