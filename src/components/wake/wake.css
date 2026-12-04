@@ -125,6 +125,12 @@
 .iyp .w-table td{padding:16px 12px;border-bottom:1px solid var(--line-dark-soft);text-align:right;white-space:nowrap}
 .iyp .w-table td:first-child{font-family:var(--font-serif);font-size:var(--fs-logo)}
 .iyp .w-table .b2b{color:var(--copper)}
+.iyp .w-rent-table small{display:block;margin-top:2px;font-size:var(--fs-cap);color:var(--mute)}
+.iyp .w-rent .w-head{grid-template-columns:1fr}
+.iyp .w-rent-note{margin-top:16px;font-size:var(--fs-sm)}
+.iyp .w-hero .charter-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;font-size:var(--fs-sm)}
+.iyp .w-hero .charter-links a{color:var(--sand);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:768px){.iyp .w-rent-table th,.iyp .w-rent-table td{padding-left:6px;padding-right:6px}.iyp .w-rent-table td{font-size:var(--fs-sm)}.iyp .w-rent-table td:first-child{white-space:normal;font-size:20px}.iyp .w-rent-table small{white-space:normal}}
 .iyp .w-chips{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-light)}
 .iyp .w-chips>div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line-light);font-size:var(--fs-sm)}
 @media (max-width:768px){

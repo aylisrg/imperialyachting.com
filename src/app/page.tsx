@@ -15,6 +15,7 @@ import { fetchSlots } from "@/lib/content-db";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { SOCIAL_TILES_MAX, mergeSocialTiles } from "@/lib/content-slots";
 import { HomeChrome } from "@/components/home/HomeChrome";
+import { CharterSearchLinks } from "@/components/wake/CharterSearchLinks";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import "@/components/home/tokens.css";
 import "@/components/home/home.css";
@@ -142,7 +143,7 @@ export default async function HomePage() {
         <div className="shade" />
         <div className="head cap"><span className="ix">02</span>&nbsp;&nbsp; Services</div>
         <div className="list">
-          <div className="it"><span className="ix">i</span><h3 className="serif">Charter</h3><p>Day, weekly and monthly charters with crew, from Dubai Harbour.</p></div>
+          <div className="it"><span className="ix">i</span><h3 className="serif">Charter</h3><p>Day, weekly and monthly charters with crew, from Dubai Harbour.<CharterSearchLinks /></p></div>
           <div className="it"><span className="ix">ii</span><h3 className="serif">Yacht management</h3><p>Crew, maintenance, charter revenue and accounting for owners.</p></div>
           <div className="it"><span className="ix">iii</span><h3 className="serif">Cinematography</h3><p>Yacht-based film, drone and content production.</p></div>
           <div className="it"><span className="ix">iv</span><h3 className="serif">Brandwave</h3><p>Identity, yacht wrapping and campaigns for marine brands.</p></div>

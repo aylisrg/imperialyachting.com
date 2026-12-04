@@ -3,6 +3,7 @@ export const revalidate = 3600;
 import type { Metadata } from "next";
 import { WakePage } from "@/components/wake/WakePage";
 import { WakeFaq, WakeHero, WakeSection } from "@/components/wake/blocks";
+import { CharterSearchLinks } from "@/components/wake/CharterSearchLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { yachtProductSchema, faqSchema, breadcrumbSchema } from "@/components/seo/schemas";
 import { fleetFAQ } from "@/data/faq";
@@ -66,10 +67,11 @@ export default async function FleetPage() {
           alt="Van Dutch 40 at speed off Dubai Harbour"
           crumb="Home / Fleet"
           short={false}
-          title={<>Our<br />fleet.</>}
+          title={<>Our Yacht{" "}<br />Rental Fleet{" "}<br /><i>in Dubai</i></>}
           lead="Premium motor yachts, exclusively owned and maintained to the highest standards. Berthed at Dubai Harbour Yacht Club, ready for your next unforgettable experience on the water."
         >
           <p className="cap note">Fleet Owner &mdash; Not a Broker</p>
+          <p><CharterSearchLinks /></p>
         </WakeHero>
 
         <WakeSection>
