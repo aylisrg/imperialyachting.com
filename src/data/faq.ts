@@ -135,6 +135,22 @@ export interface YachtFAQInput {
   cabins?: number;
   minHoursWeekday?: number;
   minHoursWeekend?: number;
+  pricing?: { hourly: number | null; daily: number | null }[];
+}
+
+/** Names only the rate types the yacht actually has (IY-2074). */
+function yachtPricingSentence({ name, pricing = [] }: YachtFAQInput): string {
+  const hourly = getHourlyRate(pricing) !== null;
+  const daily = getDailyRate(pricing) !== null;
+  const rate =
+    hourly && daily
+      ? "an hourly (or daily, for longer bookings) rate"
+      : hourly
+        ? "an hourly rate"
+        : daily
+          ? "a daily rate"
+          : "a rate";
+  return `Charter pricing for the ${name} is based on ${rate} that includes a professional captain and crew, fuel for standard cruising routes, soft drinks, bottled water, ice, and fresh towels.`;
 }
 
 export function buildYachtFAQ(yacht: YachtFAQInput): FAQItem[] {
@@ -158,7 +174,7 @@ export function buildYachtFAQ(yacht: YachtFAQInput): FAQItem[] {
     {
       question: `How is the ${yacht.name}'s charter price calculated, and what's included?`,
       answer:
-        `Charter pricing for the ${yacht.name} is based on an hourly (or daily, for longer bookings) rate that includes a professional captain and crew, fuel for standard cruising routes, soft drinks, bottled water, ice, and fresh towels. Catering, decoration, photography, and water sports are available as optional extras.`,
+        `${yachtPricingSentence(yacht)} Catering, decoration, photography, and water sports are available as optional extras.`,
     },
     {
       question: `Where does the ${yacht.name} depart from?`,

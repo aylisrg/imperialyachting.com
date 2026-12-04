@@ -4,6 +4,7 @@ import { Syne, Inter, Playfair_Display } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_CONFIG } from "@/lib/constants";
 import { SiteShell } from "@/components/layout/SiteShell";
+import { fetchMinHourlyRate, fromHourly } from "@/lib/seo/fleet-price";
 import "./globals.css";
 
 const syne = Syne({
@@ -47,100 +48,107 @@ function buildVerification(): Metadata["verification"] {
   return Object.keys(verification).length > 0 ? verification : undefined;
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.url),
-  title: {
-    default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-    template: `%s | ${SITE_CONFIG.name}`,
-  },
-  description:
-    "Charter luxury yachts in Dubai from AED 2,500/hr. Imperial Yachting owns & operates a premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities. Book today.",
-  keywords: [
-    "yacht charter Dubai",
-    "luxury yacht rental Dubai",
-    "yacht rental Dubai price",
-    "Dubai yacht hire",
-    "private yacht Dubai",
-    "yacht management Dubai",
-    "Dubai Harbour yacht",
-    "crewed yacht charter UAE",
-    "Monte Carlo yacht Dubai",
-    "Van Dutch Dubai",
-    "Evo Yachts Dubai",
-    "corporate yacht event Dubai",
-    "birthday party yacht Dubai",
-    "day cruise Dubai",
-    "boat rental Dubai",
-    "yacht cruise Dubai Marina",
-    "Dubai yacht tour",
-    "luxury boat charter UAE",
-  ],
-  authors: [{ name: SITE_CONFIG.name }],
-  creator: SITE_CONFIG.name,
-  publisher: SITE_CONFIG.name,
-  formatDetection: {
-    telephone: true,
-    email: true,
-  },
-  alternates: {
-    canonical: SITE_CONFIG.url,
-    languages: {
-      en: SITE_CONFIG.url,
-      "x-default": SITE_CONFIG.url,
+// Pages without a revalidate of their own would otherwise keep the build-time price.
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const price = fromHourly(await fetchMinHourlyRate());
+
+  return {
+    metadataBase: new URL(SITE_CONFIG.url),
+    title: {
+      default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+      template: `%s | ${SITE_CONFIG.name}`,
     },
-  },
-  other: {
-    "geo.region": "AE-DU",
-    "geo.placename": "Dubai",
-    "geo.position": "25.0805;55.1403",
-    ICBM: "25.0805, 55.1403",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: SITE_CONFIG.url,
-    siteName: SITE_CONFIG.name,
-    title: `${SITE_CONFIG.name} — Luxury Yacht Charter in Dubai`,
     description:
-      "Charter luxury yachts in Dubai from AED 2,500/hr. We own & operate a premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Imperial Yachting — Luxury Yacht Charter in Dubai",
-        type: "image/jpeg",
-      },
+      `Charter luxury yachts in Dubai${price}. Imperial Yachting owns & operates a premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities. Book today.`,
+    keywords: [
+      "yacht charter Dubai",
+      "luxury yacht rental Dubai",
+      "yacht rental Dubai price",
+      "Dubai yacht hire",
+      "private yacht Dubai",
+      "yacht management Dubai",
+      "Dubai Harbour yacht",
+      "crewed yacht charter UAE",
+      "Monte Carlo yacht Dubai",
+      "Van Dutch Dubai",
+      "Evo Yachts Dubai",
+      "corporate yacht event Dubai",
+      "birthday party yacht Dubai",
+      "day cruise Dubai",
+      "boat rental Dubai",
+      "yacht cruise Dubai Marina",
+      "Dubai yacht tour",
+      "luxury boat charter UAE",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_CONFIG.name} — Luxury Yacht Charter in Dubai`,
-    description:
-      "Charter luxury yachts in Dubai from AED 2,500/hr. Premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Imperial Yachting — Luxury Yacht Charter in Dubai",
+    authors: [{ name: SITE_CONFIG.name }],
+    creator: SITE_CONFIG.name,
+    publisher: SITE_CONFIG.name,
+    formatDetection: {
+      telephone: true,
+      email: true,
+    },
+    alternates: {
+      canonical: SITE_CONFIG.url,
+      languages: {
+        en: SITE_CONFIG.url,
+        "x-default": SITE_CONFIG.url,
       },
-    ],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    },
+    other: {
+      "geo.region": "AE-DU",
+      "geo.placename": "Dubai",
+      "geo.position": "25.0805;55.1403",
+      ICBM: "25.0805, 55.1403",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: SITE_CONFIG.url,
+      siteName: SITE_CONFIG.name,
+      title: `${SITE_CONFIG.name} — Luxury Yacht Charter in Dubai`,
+      description:
+        `Charter luxury yachts in Dubai${price}. We own & operate a premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities.`,
+      images: [
+        {
+          url: "/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Imperial Yachting — Luxury Yacht Charter in Dubai",
+          type: "image/jpeg",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${SITE_CONFIG.name} — Luxury Yacht Charter in Dubai`,
+      description:
+        `Charter luxury yachts in Dubai${price}. Premium fleet at Dubai Harbour — all-inclusive crew, fuel & amenities.`,
+      images: [
+        {
+          url: "/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Imperial Yachting — Luxury Yacht Charter in Dubai",
+        },
+      ],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  category: "travel",
-  verification: buildVerification(),
-};
+    category: "travel",
+    verification: buildVerification(),
+  };
+}
 
 export default function RootLayout({
   children,

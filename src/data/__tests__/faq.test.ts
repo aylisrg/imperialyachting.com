@@ -114,3 +114,28 @@ describe("buildHomeFAQ prices follow the yacht records (IY-2074)", () => {
     expect(text).not.toMatch(/AED \d/);
   });
 });
+
+describe("buildYachtFAQ names only the rate types a yacht has (IY-2074)", () => {
+  const answer = (hourly: number | null, daily: number | null) =>
+    buildYachtFAQ({
+      name: "Test",
+      capacity: 10,
+      length: { feet: 40 },
+      builder: "B",
+      pricing: [{ hourly, daily }],
+    })[2].answer;
+
+  it("both", () => {
+    expect(answer(1000, 13000)).toContain("an hourly (or daily, for longer bookings) rate");
+  });
+
+  it("daily only, as Evo 43", () => {
+    expect(answer(null, 15000)).toContain("based on a daily rate");
+    expect(answer(null, 15000)).not.toContain("hourly");
+  });
+
+  it("hourly only, as Maybach", () => {
+    expect(answer(1500, null)).toContain("based on an hourly rate");
+    expect(answer(1500, null)).not.toContain("daily");
+  });
+});
