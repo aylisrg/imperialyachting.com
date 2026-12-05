@@ -12,7 +12,7 @@ export function getAllAdventures(): Destination[] {
     }
   }
   for (const a of adventures) {
-    map.set(a.slug, a);
+    map.set(a.slug, { ...a, hasPage: false });
   }
   return Array.from(map.values());
 }
@@ -37,7 +37,7 @@ export function mergeWithAdventures(serverDestinations: Destination[]): Destinat
   }
   for (const a of adventures) {
     if (!map.has(a.slug)) {
-      map.set(a.slug, a);
+      map.set(a.slug, { ...a, hasPage: false });
     }
   }
   return Array.from(map.values());

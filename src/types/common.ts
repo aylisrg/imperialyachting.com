@@ -29,6 +29,8 @@ export interface MapPosition {
 }
 
 export interface Destination {
+  /** False for items that exist only as map/catalog cards: /destinations/<slug> is not built for them (IY-2999). */
+  hasPage?: boolean;
   slug: string;
   name: string;
   description: string;
