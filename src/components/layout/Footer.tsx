@@ -12,7 +12,13 @@ import {
   Anchor,
 } from "lucide-react";
 import { Container } from "./Container";
-import { SITE_CONFIG, NAV_LINKS, SERVICE_NAV, contactForPath } from "@/lib/constants";
+import {
+  SITE_CONFIG,
+  NAV_LINKS,
+  SERVICE_NAV,
+  SALES_PATH_PREFIX,
+  contactForPath,
+} from "@/lib/constants";
 import { trackPhoneClick, trackEmailClick, trackWhatsAppClick } from "@/lib/analytics";
 
 export function Footer() {
@@ -84,6 +90,14 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href={SALES_PATH_PREFIX}
+                  className="text-sm text-white/50 hover:text-gold-400 transition-colors"
+                >
+                  Yachts for Sale
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/documents"
