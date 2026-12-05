@@ -14,6 +14,7 @@ import { fetchSlots } from "@/lib/content-db";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { SOCIAL_TILES_MAX, mergeSocialTiles } from "@/lib/content-slots";
 import { HomeChrome } from "@/components/home/HomeChrome";
+import { CharterSearchLinks } from "@/components/wake/CharterSearchLinks";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import "@/components/home/tokens.css";
 import "@/components/home/home.css";
@@ -163,7 +164,11 @@ export default async function HomePage() {
             </Link>
           ))}
           {/* IY-2988: статическая страница из public/SPIS — обычная ссылка, не next/link */}
-          <div className="spis"><a className="cap" href="/SPIS">Powered by SPIS technology</a></div>
+          {/* IY-2798: ссылки с поисковыми якорями стоят под списком: пункт услуги сам ссылка, ссылку в ссылку не вложить */}
+          <div className="spis">
+            <a className="cap" href="/SPIS">Powered by SPIS technology</a>
+            <CharterSearchLinks />
+          </div>
         </div>
       </section>
 

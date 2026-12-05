@@ -32,4 +32,13 @@ describe("Home services list (IY-2988)", () => {
     render(await HomePage());
     expect(screen.getByRole("link", { name: "Powered by SPIS technology" })).toHaveAttribute("href", "/SPIS");
   });
+
+  it("keeps the charter search anchors under the list, outside the service links (IY-2798)", async () => {
+    const { container } = render(await HomePage());
+    for (const name of ["yacht rental Dubai", "yacht charter Dubai"]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/services/charter");
+    }
+    expect(container.querySelectorAll(".svc .list a a")).toHaveLength(0);
+    expect(container.querySelectorAll(".svc .list .spis .charter-links a")).toHaveLength(2);
+  });
 });

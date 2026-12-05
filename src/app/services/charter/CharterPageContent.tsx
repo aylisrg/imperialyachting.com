@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { DayCharterCards, ExtendedCharters } from "@/components/wake/DayCharters";
 import { charterFAQ } from "@/data/faq";
+import { RentalPrices } from "@/components/wake/RentalPrices";
+import type { RentalPriceRow } from "@/lib/rental-prices";
 import { SITE_CONFIG } from "@/lib/constants";
 import { WakePage } from "@/components/wake/WakePage";
 import { WakeBand, WakeCta, WakeFaq, WakeHead, WakeHero, WakeList, WakeSection, WakeSplitTitle, WakeSteps } from "@/components/wake/blocks";
@@ -25,14 +27,14 @@ const processSteps = [
   { title: "Experience", description: "Board at Dubai Harbour or Marasi Bay and enjoy your cruise." },
 ];
 
-export function CharterPageContent({ fleetSlugs }: { fleetSlugs: Record<string, string> }) {
+export function CharterPageContent({ fleetSlugs, prices }: { fleetSlugs: Record<string, string>; prices: RentalPriceRow[] }) {
   return (
     <WakePage>
       <WakeHero
         clip="moneta-golden"
         alt="Moneta, Monte Carlo 6, at golden hour"
         crumb="Home / Services / Yacht Charter"
-        title={<>Unforgettable yacht<br /><i>experiences in Dubai</i></>}
+        title={<>Yacht Rental{" "}<br />and <i>Charter{" "}<br />in Dubai</i></>}
         lead="Crewed private yacht charters on our privately owned fleet. Sunset cruises, celebrations, and corporate events departing from Dubai Harbour and Marasi Bay."
       >
         <div className="acts">
@@ -45,6 +47,10 @@ export function CharterPageContent({ fleetSlugs }: { fleetSlugs: Record<string, 
         <WakeHead title={<>A full day<br />on the water.</>}>Choose a fixed-price day or four agreed outings within 30 days. Exclusive charters are quoted separately.</WakeHead>
         <DayCharterCards fleetSlugs={fleetSlugs} />
         <ExtendedCharters />
+      </WakeSection>
+
+      <WakeSection id="rental-prices" className="w-rent">
+        <RentalPrices rows={prices} />
       </WakeSection>
 
       <WakeSection tone="light">

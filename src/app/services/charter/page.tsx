@@ -6,11 +6,11 @@ import { charterFAQ } from "@/data/faq";
 import { CharterPageContent } from "./CharterPageContent";
 import { fetchAllYachts } from "@/lib/yachts-db";
 import { getFullDayCharter } from "@/lib/day-charters";
+import { rentalCharterTitle, rentalPriceRows } from "@/lib/rental-prices";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Yacht Charter Dubai — Hourly, Daily & Weekly Rentals",
+const baseMetadata: Metadata = {
   description:
     "See VAT-inclusive day charters and four-outing packages in Dubai, with exclusive multi-day charters by request.",
   alternates: { canonical: `${SITE_CONFIG.url}/services/charter` },
@@ -29,15 +29,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CharterPage() {
-  const fleetSlugs: Record<string, string> = {};
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...baseMetadata, title: rentalCharterTitle(rentalPriceRows(await readFleet())) };
+}
+
+async function readFleet() {
   try {
-    for (const yacht of await fetchAllYachts()) {
-      const charter = getFullDayCharter(yacht.slug);
-      if (charter) fleetSlugs[charter.slug] = yacht.slug;
-    }
+    return await fetchAllYachts();
   } catch {
     // Keep the fixed package table available if the fleet read fails.
+    return [];
+  }
+}
+
+export default async function CharterPage() {
+  const yachts = await readFleet();
+  const fleetSlugs: Record<string, string> = {};
+  for (const yacht of yachts) {
+    const charter = getFullDayCharter(yacht.slug);
+    if (charter) fleetSlugs[charter.slug] = yacht.slug;
   }
   return (
     <>
@@ -57,7 +67,7 @@ export default async function CharterPage() {
           { name: "Yacht Charter Dubai", url: "/services/charter" },
         ])}
       />
-      <CharterPageContent fleetSlugs={fleetSlugs} />
+      <CharterPageContent fleetSlugs={fleetSlugs} prices={rentalPriceRows(yachts)} />
     </>
   );
 }
