@@ -216,8 +216,9 @@ export function HomeVideo({ clip, alt, hero = false, sizes = "100vw", eager = fa
       >
         {src != null && (
           <>
-            <source src={`${HOME_CLIP_BASE}/${clip}-${src}.webm`} type="video/webm" />
+            {/* IY-510: mp4 first — WebKit plays the VP9 webm once and stays on the last frame despite `loop` */}
             <source src={`${HOME_CLIP_BASE}/${clip}-${src}.mp4`} type="video/mp4" />
+            <source src={`${HOME_CLIP_BASE}/${clip}-${src}.webm`} type="video/webm" />
           </>
         )}
       </video>
