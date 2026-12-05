@@ -66,6 +66,12 @@
 .iyh .svc .it h3{font-size:var(--fs-h3-svc);line-height:1}
 .iyh .svc .it p{font-size:15px;line-height:1.5}
 .iyh .svc .head{position:absolute;left:56px;top:120px}
+/* IY-2988: пункт услуги — ссылка: медная стрелка видна всегда (и на телефоне), подчёркивание при наведении и с клавиатуры */
+.iyh .svc .it .go{font-size:.5em;color:var(--copper);vertical-align:middle}
+.iyh .svc .it h3{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em}
+.iyh .svc .it:hover h3,.iyh .svc .it:focus-visible h3{text-decoration-color:var(--copper)}
+.iyh .svc .it:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.iyh.motion .svc .it:focus-visible{opacity:1!important}
 /* fleet */
 .iyh .fleet{position:relative;height:100vh;overflow:hidden;background:var(--sand);color:var(--sea);margin-top:-1px}
 .iyh .track{display:flex;height:100%;width:max-content}
