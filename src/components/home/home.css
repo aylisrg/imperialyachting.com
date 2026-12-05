@@ -65,11 +65,22 @@
 .iyh:not(.motion) .svc .k1{opacity:1}
 .iyh .svc .it h3{font-size:var(--fs-h3-svc);line-height:1}
 .iyh .svc .it p{font-size:15px;line-height:1.5}
-/* IY-2798: the links add one line to the first service; the list keeps clear of the section label. */
-.iyh .svc .list{top:calc(50% + 14px)}
-.iyh .svc .it .charter-links{display:flex;flex-wrap:wrap;column-gap:20px;margin-top:6px}
-.iyh .svc .it .charter-links a{text-decoration:underline;text-underline-offset:4px}
 .iyh .svc .head{position:absolute;left:56px;top:120px}
+/* IY-2988: пункт услуги — ссылка: медная стрелка видна всегда (и на телефоне), подчёркивание при наведении и с клавиатуры */
+.iyh .svc .it .go{font-size:.5em;color:var(--copper);vertical-align:middle}
+.iyh .svc .it h3{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em}
+.iyh .svc .it:hover h3,.iyh .svc .it:focus-visible h3{text-decoration-color:var(--copper)}
+.iyh .svc .it:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.iyh.motion .svc .it:focus-visible{opacity:1!important}
+/* IY-2988: строка SPIS под списком услуг — вид ссылки Book из блока флота */
+/* вне потока: список остаётся на прежнем месте и не наезжает на заголовок блока */
+.iyh .svc .spis{position:absolute;left:0;right:0;top:100%;border-top:1px solid var(--line-dark);padding-top:var(--s-3)}
+.iyh .svc .spis a{display:inline-block;color:var(--copper);border-bottom:1px solid var(--copper);padding-bottom:4px}
+.iyh .svc .spis a:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+/* IY-2798: ссылки на чартер — в той же строке под списком, на узком экране переносятся ниже */
+.iyh .svc .spis{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s-2) var(--s-3)}
+.iyh .svc .spis .charter-links{display:flex;flex-wrap:wrap;column-gap:20px;font-size:15px;line-height:1.5}
+.iyh .svc .spis .charter-links a{color:inherit;border-bottom:0;padding-bottom:0;text-decoration:underline;text-underline-offset:4px}
 /* fleet */
 .iyh .fleet{position:relative;height:100vh;overflow:hidden;background:var(--sand);color:var(--sea);margin-top:-1px}
 .iyh .track{display:flex;height:100%;width:max-content}

@@ -2,8 +2,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import { JsonLd } from "@/components/seo/JsonLd";
 import Link from "next/link";
 import { organizationSchema, localBusinessSchema, websiteSchema } from "@/components/seo/schemas";
-import { SITE_CONFIG } from "@/lib/constants";
-import { SpeedboatTransferPromo } from "@/components/sections/SpeedboatTransferPromo";
+import { SITE_CONFIG, SPEEDBOAT_TRANSFER } from "@/lib/constants";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { HOME_FLEET, HOME_HERO_CLIP, HOME_POSTER_BASE, builtRefit } from "@/data/home";
 import { HomeVideo } from "@/components/home/HomeVideo";
@@ -42,6 +41,20 @@ function Spec({ k, v }: { k: string; v: string | number | null }) {
     </div>
   );
 }
+
+/** IY-2988: услуги главной; каждый пункт — ссылка на свою страницу. Цена Speedboat — из SPEEDBOAT_TRANSFER. */
+const SVC_LIST: { ix: string; title: string; href: string; text: string }[] = [
+  { ix: "i", title: "Charter", href: "/services/charter", text: "Day, weekly and monthly charters with crew, from Dubai Harbour." },
+  { ix: "ii", title: "Yacht management", href: "/services/yacht-management", text: "Crew, maintenance, charter revenue and accounting for owners." },
+  { ix: "iii", title: "Cinematography", href: "/services/cinematography", text: "Yacht-based film, drone and content production." },
+  { ix: "iv", title: "Brandwave", href: "/services/brandwave", text: "Identity, yacht wrapping and campaigns for marine brands." },
+  {
+    ix: "v",
+    title: "Speedboat transfer",
+    href: SPEEDBOAT_TRANSFER.path,
+    text: `A Van Dutch to your yacht, island or pier. ${SPEEDBOAT_TRANSFER.pricePerHourAed.toLocaleString("en-US")} AED per hour, VAT included.`,
+  },
+];
 
 /** IY-1596: кадры услуг по порядку списка (Charter, Yacht management, Cinematography, Brandwave, Speedboat transfer). */
 const SVC_KADRY: [string, string][] = [
@@ -143,15 +156,21 @@ export default async function HomePage() {
         <div className="shade" />
         <div className="head cap"><span className="ix">02</span>&nbsp;&nbsp; Services</div>
         <div className="list">
-          <div className="it"><span className="ix">i</span><h3 className="serif">Charter</h3><p>Day, weekly and monthly charters with crew, from Dubai Harbour.<CharterSearchLinks /></p></div>
-          <div className="it"><span className="ix">ii</span><h3 className="serif">Yacht management</h3><p>Crew, maintenance, charter revenue and accounting for owners.</p></div>
-          <div className="it"><span className="ix">iii</span><h3 className="serif">Cinematography</h3><p>Yacht-based film, drone and content production.</p></div>
-          <div className="it"><span className="ix">iv</span><h3 className="serif">Brandwave</h3><p>Identity, yacht wrapping and campaigns for marine brands.</p></div>
-          <div className="it"><span className="ix">v</span><h3 className="serif">Speedboat transfer</h3><p>A Van Dutch to your yacht, island or pier.</p></div>
+          {SVC_LIST.map((v) => (
+            <Link key={v.href} className="it" href={v.href}>
+              <span className="ix">{v.ix}</span>
+              <h3 className="serif">{v.title}<span className="go" aria-hidden="true">&nbsp;&rarr;</span></h3>
+              <p>{v.text}</p>
+            </Link>
+          ))}
+          {/* IY-2988: статическая страница из public/SPIS — обычная ссылка, не next/link */}
+          {/* IY-2798: ссылки с поисковыми якорями стоят под списком: пункт услуги сам ссылка, ссылку в ссылку не вложить */}
+          <div className="spis">
+            <a className="cap" href="/SPIS">Powered by SPIS technology</a>
+            <CharterSearchLinks />
+          </div>
         </div>
       </section>
-
-      <div className="iyh-legacy"><SpeedboatTransferPromo /></div>
 
       <section className="fleet">
         <div className="track">
