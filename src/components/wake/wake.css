@@ -97,6 +97,10 @@
 .iyp .w-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--s-6);border-top:1px solid var(--line-dark)}
 .iyp .w-stats>div{padding:28px 28px 0 0}.iyp .w-stats b{display:block;font-family:var(--font-serif);font-weight:300;font-size:var(--fs-stat);line-height:1;color:var(--copper)}
 .iyp .w-prose{font-size:var(--fs-lead);max-width:720px}
+/* destination guide text (IY-3000): title on the left, paragraphs on the right */
+.iyp .w-guide .w-split{padding:var(--s-6) 0;border-top:1px solid var(--line-light)}
+.iyp .w-guide h2{font-size:var(--fs-h3-sm);line-height:1.05}
+.iyp .w-guide .w-prose+.w-prose{margin-top:var(--s-4)}
 @media (max-width:768px){.iyp .w-stats{grid-template-columns:1fr}}
 .iyp .w-reels{display:grid;grid-template-columns:repeat(3,1fr);gap:48px var(--gutter)}
 .iyp .w-reel figcaption{display:flex;flex-direction:column;gap:6px;padding-top:14px}
