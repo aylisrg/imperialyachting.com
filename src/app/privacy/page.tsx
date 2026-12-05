@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/Container";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `Privacy policy for ${SITE_CONFIG.name}. Learn how we collect, use, and protect your personal information.`,
+  alternates: { canonical: `${SITE_CONFIG.url}/privacy` },
   openGraph: {
     title: `Privacy Policy | ${SITE_CONFIG.name}`,
     description: `Privacy policy for ${SITE_CONFIG.name}. Learn how we collect, use, and protect your personal information.`,

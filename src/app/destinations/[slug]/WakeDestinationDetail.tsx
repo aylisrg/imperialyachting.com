@@ -5,12 +5,13 @@ import { WakePage } from "@/components/wake/WakePage";
 import { WakeBand, WakeCta, WakeHead, WakeHero, WakeList, WakeMedia, WakeSection, WakeSplitTitle } from "@/components/wake/blocks";
 import { destinationClips } from "@/components/wake/destinationClips";
 import { destinationFacts } from "./facts";
+import type { GuideSection } from "@/data/destination-guides";
 
 // Layout: Wake redesign (issue #46, design/pages/destinations-palm-jumeirah
 // @ c0f9dc1). Every figure comes from the destination's own data; a fact the
 // data does not have is left out, not filled in.
 
-export function WakeDestinationDetail({ destination: d, related }: { destination: Destination; related: Destination[] }) {
+export function WakeDestinationDetail({ destination: d, related, guide }: { destination: Destination; related: Destination[]; guide?: GuideSection[] }) {
   const clips = destinationClips(d.slug);
   const facts = destinationFacts(d);
   return (
@@ -33,6 +34,19 @@ export function WakeDestinationDetail({ destination: d, related }: { destination
           {d.highlights?.length ? <WakeList items={d.highlights} dark /> : null}
         </div>
       </WakeSection>
+
+      {guide?.length ? (
+        <WakeSection tone="light" className="w-guide">
+          {guide.map((section) => (
+            <div className="w-split" key={section.title}>
+              <h2 className="serif">{section.title}</h2>
+              <div>
+                {section.paragraphs.map((p) => <p className="w-prose" key={p}>{p}</p>)}
+              </div>
+            </div>
+          ))}
+        </WakeSection>
+      ) : null}
 
       {d.itinerary?.length || d.whatIncluded?.length ? (
         <WakeSection tone="light">
