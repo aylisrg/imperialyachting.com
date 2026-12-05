@@ -164,3 +164,5 @@
  .iyh .hero .cta{left:auto;right:var(--gutter);bottom:64px}.iyh .hero .cta .btn{flex:none;padding:12px 18px}
  .iyh .hero .meta{bottom:24px}
 }
+/* IY-2798: низкий телефон (375x667) — пункты плотнее, чтобы ссылки под списком не уходили за край закреплённого экрана */
+@media (max-width:768px) and (min-height:521px) and (max-height:740px){.iyh .svc .list{top:calc(50% + 6px)}.iyh .svc .it{padding:7px 0}.iyh .svc .spis{padding-top:10px}}
