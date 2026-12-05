@@ -162,6 +162,8 @@ export default async function HomePage() {
               <p>{v.text}</p>
             </Link>
           ))}
+          {/* IY-2988: статическая страница из public/SPIS — обычная ссылка, не next/link */}
+          <div className="spis"><a className="cap" href="/SPIS">Powered by SPIS technology</a></div>
         </div>
       </section>
 

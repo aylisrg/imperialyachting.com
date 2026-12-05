@@ -72,6 +72,10 @@
 .iyh .svc .it:hover h3,.iyh .svc .it:focus-visible h3{text-decoration-color:var(--copper)}
 .iyh .svc .it:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
 .iyh.motion .svc .it:focus-visible{opacity:1!important}
+/* IY-2988: строка SPIS под списком услуг — вид ссылки Book из блока флота */
+.iyh .svc .spis{border-top:1px solid var(--line-dark);padding-top:var(--s-3)}
+.iyh .svc .spis a{display:inline-block;color:var(--copper);border-bottom:1px solid var(--copper);padding-bottom:4px}
+.iyh .svc .spis a:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
 /* fleet */
 .iyh .fleet{position:relative;height:100vh;overflow:hidden;background:var(--sand);color:var(--sea);margin-top:-1px}
 .iyh .track{display:flex;height:100%;width:max-content}

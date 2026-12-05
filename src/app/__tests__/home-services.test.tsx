@@ -27,4 +27,9 @@ describe("Home services list (IY-2988)", () => {
     expect(screen.getByRole("link", { name: /Speedboat transfer/ })).toHaveTextContent(price);
     expect(container.querySelectorAll(`a[href="${SPEEDBOAT_TRANSFER.path}"]`)).toHaveLength(1);
   });
+
+  it("links the SPIS technology line under the list to /SPIS", async () => {
+    render(await HomePage());
+    expect(screen.getByRole("link", { name: "Powered by SPIS technology" })).toHaveAttribute("href", "/SPIS");
+  });
 });
