@@ -6,6 +6,7 @@ import { termsSections as sections, termsLastUpdated as lastUpdated } from "@/da
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: `Terms of service and charter conditions for ${SITE_CONFIG.name}. Review our booking, cancellation, liability, and payment terms.`,
+  alternates: { canonical: `${SITE_CONFIG.url}/terms` },
   openGraph: {
     title: `Terms of Service | ${SITE_CONFIG.name}`,
     description: `Terms of service and charter conditions for ${SITE_CONFIG.name}. Review our booking, cancellation, liability, and payment terms.`,
