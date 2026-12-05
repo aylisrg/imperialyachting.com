@@ -38,7 +38,8 @@ export const charterTypes = [
     duration: "4-8 hours",
     description:
       "Perfect for sunset cruises, birthday celebrations, proposals, and sightseeing along Dubai's coastline.",
-    priceFrom: "AED 12,000",
+    // Replaced on the charter page by the lowest day rate of the fleet (IY-2074).
+    priceFrom: "On request",
   },
   {
     title: "Weekly Charter",

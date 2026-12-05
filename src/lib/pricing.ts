@@ -47,3 +47,19 @@ export function getHourlyRate(
   }
   return lowest;
 }
+
+/**
+ * Get the daily rate for a yacht (lowest across seasons).
+ * Returns null if no daily pricing exists.
+ */
+export function getDailyRate(
+  pricing: { daily: number | null }[]
+): number | null {
+  let lowest: number | null = null;
+  for (const season of pricing) {
+    if (season.daily !== null && (lowest === null || season.daily < lowest)) {
+      lowest = season.daily;
+    }
+  }
+  return lowest;
+}

@@ -3,12 +3,12 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FAQAccordion } from "@/components/shared/FAQAccordion";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema } from "@/components/seo/schemas";
-import { homeFAQ } from "@/data/faq";
+import type { FAQItem } from "@/types/common";
 
-export function FAQSection() {
+export function FAQSection({ items }: { items: FAQItem[] }) {
   return (
     <section className="py-24 sm:py-32 bg-navy-950">
-      <JsonLd data={faqSchema(homeFAQ)} />
+      <JsonLd data={faqSchema(items)} />
 
       <Container>
         <div className="max-w-3xl mx-auto">
@@ -18,7 +18,7 @@ export function FAQSection() {
             align="center"
           />
 
-          <FAQAccordion items={homeFAQ} />
+          <FAQAccordion items={items} />
         </div>
       </Container>
     </section>

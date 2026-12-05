@@ -10,28 +10,34 @@ import { yachtProductSchema, faqSchema, breadcrumbSchema } from "@/components/se
 import { fleetFAQ } from "@/data/faq";
 import { SITE_CONFIG } from "@/lib/constants";
 import { fetchAllYachts } from "@/lib/yachts-db";
-import { getLowestPrice } from "@/lib/pricing";
+import { getHourlyRate, getLowestPrice } from "@/lib/pricing";
+import { fromHourly } from "@/lib/seo/fleet-price";
 import { FleetGrid } from "./FleetGrid";
 
-export const metadata: Metadata = {
-  title: "Our Fleet — Luxury Yachts for Charter in Dubai",
-  description:
-    "Browse Imperial Yachting's premium fleet of motor yachts for charter in Dubai. Van Dutch, Monte Carlo, Evo — all-inclusive from AED 2,500/hr at Dubai Harbour.",
-  alternates: { canonical: `${SITE_CONFIG.url}/fleet` },
-  openGraph: {
-    title: "Our Fleet | Imperial Yachting",
+export async function generateMetadata(): Promise<Metadata> {
+  const yachts = await fetchAllYachts();
+  const price = fromHourly(getHourlyRate(yachts.flatMap((yacht) => yacht.pricing)));
+
+  return {
+    title: "Our Fleet — Luxury Yachts for Charter in Dubai",
     description:
-      "Browse our premium fleet of luxury motor yachts for charter in Dubai. All-inclusive crew, fuel & amenities from Dubai Harbour.",
-    url: `${SITE_CONFIG.url}/fleet`,
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Imperial Yachting Fleet" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Our Fleet | Imperial Yachting",
-    description: "Premium motor yachts for charter in Dubai — all-inclusive from Dubai Harbour.",
-    images: ["/og-image.jpg"],
-  },
-};
+      `Browse Imperial Yachting's premium fleet of motor yachts for charter in Dubai. Van Dutch, Monte Carlo, Evo, Maybach — all-inclusive${price} at Dubai Harbour.`,
+    alternates: { canonical: `${SITE_CONFIG.url}/fleet` },
+    openGraph: {
+      title: "Our Fleet | Imperial Yachting",
+      description:
+        "Browse our premium fleet of luxury motor yachts for charter in Dubai. All-inclusive crew, fuel & amenities from Dubai Harbour.",
+      url: `${SITE_CONFIG.url}/fleet`,
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Imperial Yachting Fleet" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Our Fleet | Imperial Yachting",
+      description: "Premium motor yachts for charter in Dubai — all-inclusive from Dubai Harbour.",
+      images: ["/og-image.jpg"],
+    },
+  };
+}
 
 export default async function FleetPage() {
   const yachts = await fetchAllYachts();

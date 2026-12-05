@@ -13,7 +13,7 @@ import {
   websiteSchema,
   faqSchema,
 } from "@/components/seo/schemas";
-import { homeFAQ } from "@/data/faq";
+import { buildHomeFAQ } from "@/data/faq";
 import { fetchAllYachts } from "@/lib/yachts-db";
 import { fetchAllDestinations } from "@/lib/destinations-db";
 import { getLowestPrice } from "@/lib/pricing";
@@ -59,6 +59,8 @@ export default async function HomePage() {
     lowestPrice: getLowestPrice(yacht.pricing),
   }));
 
+  const homeFAQ = buildHomeFAQ(yachts);
+
   return (
     <>
       <JsonLd data={organizationSchema()} />
@@ -87,7 +89,7 @@ export default async function HomePage() {
       <Suspense fallback={null}>
         <DestinationsSection destinations={destinations} />
         <CTASection />
-        <FAQSection />
+        <FAQSection items={homeFAQ} />
       </Suspense>
     </>
   );
