@@ -160,13 +160,15 @@ export function RouteDrawer({
                   <MessageCircle className="w-4 h-4 mr-2" />
                   Book Now
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  href={`/destinations/${item.slug}`}
-                >
-                  Full Details
-                </Button>
+                {item.hasPage !== false && (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    href={`/destinations/${item.slug}`}
+                  >
+                    Full Details
+                  </Button>
+                )}
               </div>
             </div>
           </div>
