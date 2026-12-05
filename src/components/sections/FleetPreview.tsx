@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { trackYachtClick, trackWhatsAppClick } from "@/lib/analytics";
+import { SALES_PATH_PREFIX } from "@/lib/constants";
 
 interface FleetYacht {
   slug: string;
@@ -149,9 +150,12 @@ export function FleetPreview({ yachts }: FleetPreviewProps) {
           </div>
         )}
 
-        <div className="mt-14 text-center">
+        <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
           <Button variant="secondary" size="lg" href="/fleet">
             View Full Fleet
+          </Button>
+          <Button variant="secondary" size="lg" href={SALES_PATH_PREFIX}>
+            Yachts for Sale
           </Button>
         </div>
       </Container>

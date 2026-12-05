@@ -25,13 +25,15 @@ import { DestinationCard } from "@/components/cards/DestinationCard";
 import { getEmbedUrl } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/constants";
 import type { Destination } from "@/types/common";
+import type { GuideSection } from "@/data/destination-guides";
 
 interface Props {
   destination: Destination;
   related: Destination[];
+  guide?: GuideSection[];
 }
 
-export function DestinationDetailClient({ destination, related }: Props) {
+export function DestinationDetailClient({ destination, related, guide }: Props) {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const embedUrl = getEmbedUrl(destination.videoUrl);
   const hasVideo = !!embedUrl;
@@ -215,6 +217,22 @@ export function DestinationDetailClient({ destination, related }: Props) {
                 </div>
               </div>
             )}
+
+            {/* Longer guide text: after Highlights, before Location */}
+            {guide?.map((section) => (
+              <div key={section.title} className="mt-12">
+                <h3 className="font-heading text-xl font-bold text-white mb-4">
+                  {section.title}
+                </h3>
+                <div className="space-y-4">
+                  {section.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className="text-white/70 text-lg leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </Container>
       </section>
