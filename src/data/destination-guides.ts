@@ -9,6 +9,36 @@ export interface GuideSection {
   paragraphs: string[];
 }
 
+export interface DestinationLines {
+  about: string;
+  book: string;
+}
+
+/**
+ * Two lines per destination page (IY-3031, texts from IY-3030): the subtitle under
+ * "About This Destination" and the sentence in "Book This Experience".
+ * world-islands: swimming/landing sentence is deliberately not included.
+ */
+export const destinationLines: Record<string, DestinationLines> = {
+  "ain-dubai": {
+    about:
+      "The wheel is 250 meters tall, and the run from Dubai Harbour takes 5 to 10 minutes.",
+    book: "Send us your date and the number of guests, and say whether you want the wheel by daylight or after dark.",
+  },
+  "dubai-marina": {
+    about: "From Dubai Harbour it is 10 to 20 minutes to the marina canal.",
+    book: "Send us your date and the number of guests, and say whether you want a short run or dinner ashore.",
+  },
+  "palm-jumeirah": {
+    about: "Allow 15 to 30 minutes from Dubai Harbour to reach the Palm.",
+    book: "Send us your date and the number of guests, and say how many hours you want on the water.",
+  },
+  "world-islands": {
+    about: "Plan on 45 to 60 minutes each way from Dubai Harbour.",
+    book: "Send us your date and the number of guests, and tell us what you want to do at the islands.",
+  },
+};
+
 export const destinationGuides: Record<string, GuideSection[]> = {
   "ain-dubai": [
     {
