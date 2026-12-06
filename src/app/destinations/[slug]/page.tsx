@@ -9,7 +9,7 @@ import {
 import { SITE_CONFIG, DEPARTURE_POINT_SLUG } from "@/lib/constants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { destinationSchema, breadcrumbSchema } from "@/components/seo/schemas";
-import { destinationGuides } from "@/data/destination-guides";
+import { destinationGuides, destinationLines } from "@/data/destination-guides";
 import { DestinationDetailClient } from "./DestinationDetailClient";
 
 export const dynamicParams = true;
@@ -105,6 +105,7 @@ export default async function DestinationDetailPage({
         destination={destination}
         related={related}
         guide={destinationGuides[destination.slug]}
+        lines={destinationLines[destination.slug]}
       />
     </>
   );
