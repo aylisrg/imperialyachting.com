@@ -25,15 +25,16 @@ import { DestinationCard } from "@/components/cards/DestinationCard";
 import { getEmbedUrl } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/constants";
 import type { Destination } from "@/types/common";
-import type { GuideSection } from "@/data/destination-guides";
+import type { GuideSection, DestinationLines } from "@/data/destination-guides";
 
 interface Props {
   destination: Destination;
   related: Destination[];
   guide?: GuideSection[];
+  lines?: DestinationLines;
 }
 
-export function DestinationDetailClient({ destination, related, guide }: Props) {
+export function DestinationDetailClient({ destination, related, guide, lines }: Props) {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const embedUrl = getEmbedUrl(destination.videoUrl);
   const hasVideo = !!embedUrl;
@@ -181,7 +182,10 @@ export function DestinationDetailClient({ destination, related, guide }: Props) 
           <div className="max-w-4xl">
             <SectionHeading
               title="About This Destination"
-              subtitle="Discover what makes this destination exceptional."
+              subtitle={
+                lines?.about ??
+                "Discover what makes this destination exceptional."
+              }
             />
             <p className="text-white/70 text-lg leading-relaxed whitespace-pre-line">
               {destination.description}
@@ -368,9 +372,13 @@ export function DestinationDetailClient({ destination, related, guide }: Props) 
             Book This Experience
           </h2>
           <p className="mt-5 text-lg text-white/50 max-w-xl mx-auto leading-relaxed">
-            Get in touch with our charter team to plan your{" "}
-            {destination.name.toLowerCase()} experience. We&apos;ll tailor
-            every detail to make it unforgettable.
+            {lines?.book ?? (
+              <>
+                Get in touch with our charter team to plan your{" "}
+                {destination.name.toLowerCase()} experience. We&apos;ll tailor
+                every detail to make it unforgettable.
+              </>
+            )}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Button variant="primary" size="lg" href={SITE_CONFIG.whatsapp}>
