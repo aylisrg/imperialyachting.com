@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Syne, Inter, Playfair_Display } from "next/font/google";
 import { SITE_CONFIG } from "@/lib/constants";
 import { SiteShell } from "@/components/layout/SiteShell";
+import { Otmetka } from "@/components/otmetka/Otmetka";
 import "./globals.css";
 
 const syne = Syne({
@@ -170,6 +171,7 @@ export default function RootLayout({
         className={`${syne.variable} ${inter.variable} ${playfair.variable} antialiased`}
       >
         <SiteShell>{children}</SiteShell>
+        <Otmetka />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.googleAnalyticsId}`}
           strategy="lazyOnload"
