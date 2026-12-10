@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { Yacht, SeasonPricing } from "@/types/yacht";
 import type { Extra } from "@/types/booking";
 
@@ -151,6 +151,16 @@ beforeEach(() => {
 });
 
 describe("createQuote", () => {
+  beforeEach(() => {
+    // Keep the fixed Dubai booking fixture in the future, independent of CI run date.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T06:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("happy path: computes amounts, persists a quote row with expiry, and inserts extras", async () => {
     const { createQuote } = await import("../quotes");
     mockFetchActiveExtras.mockResolvedValue([makeExtra()]);
