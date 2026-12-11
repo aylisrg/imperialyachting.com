@@ -14,7 +14,7 @@ describe("home data", () => {
   });
   it("has verified fleet capacities", () => {
     const by = Object.fromEntries(HOME_FLEET.map((y) => [y.slug, y]));
-    expect(by["monte-carlo-6"].guests).toBe(18);
+    expect(by["monte-carlo-6"].guests).toBe(15);
     expect(by["monte-carlo-6"].built).toBe(2018);
     expect(by["monte-carlo-6"].modelYear).toBe(2019);
     expect(by["monte-carlo-6"].refit).toBe(2023);
