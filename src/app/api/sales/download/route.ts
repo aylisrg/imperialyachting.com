@@ -8,6 +8,7 @@ import { fetchSaleListingBySlug } from "@/lib/sales/listings-db";
 import { fetchSaleMaterialRows, resolveMaterials } from "@/lib/sales/materials";
 import { notifySaleDownload } from "@/lib/notify";
 import { SITE_CONFIG } from "@/lib/constants";
+import { publicOrigin } from "@/lib/public-origin";
 
 export const runtime = "nodejs";
 // First download of a changed gallery builds the photo ZIP; give it room.
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
   }
 
   const rows = await fetchSaleMaterialRows(listing.id);
-  const resolved = await resolveMaterials(listing, rows, data.materialIds, new URL(request.url).origin);
+  const resolved = await resolveMaterials(listing, rows, data.materialIds, publicOrigin(request));
   if (resolved.length === 0) {
     return jsonError(400, "no_materials", "None of the selected materials are available right now.");
   }
