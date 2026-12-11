@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { Yacht, SeasonPricing } from "@/types/yacht";
 import type { Extra } from "@/types/booking";
 
@@ -114,7 +114,17 @@ const YACHT_INFO = {
 
 const AVAILABLE = { available: true, conflicts: [], calendarChecked: true };
 
+// createQuote rejects past dates, so the clock is pinned before WEEKDAY_DATE:
+// the result must not depend on the day the tests are run.
+const NOW = new Date("2026-12-01T00:00:00Z");
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   vi.clearAllMocks();
   mockIsAdminSupabaseConfigured.mockReturnValue(true);
   mockFetchYachtBySlug.mockResolvedValue(makeYacht());
