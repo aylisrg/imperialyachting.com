@@ -70,7 +70,7 @@ describe("POST /api/documents/request-link", () => {
   });
 
   it("uses the canonical domain for links in production", async () => {
-    process.env.VERCEL_ENV = "production";
+    vi.stubEnv("NODE_ENV", "production");
     const { POST } = await import("../request-link/route");
     const req = new Request("https://evil.example/api/documents/request-link", {
       method: "POST",
@@ -79,6 +79,7 @@ describe("POST /api/documents/request-link", () => {
     });
     await POST(req);
     expect(sendEmail.mock.calls[0][0].text).toContain("https://imperialyachting.com/api/documents/verify?token=");
+    vi.unstubAllEnvs();
   });
 
   it("silently accepts honeypot submissions", async () => {
