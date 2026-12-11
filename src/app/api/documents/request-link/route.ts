@@ -11,6 +11,7 @@ import {
 import { accessContextFromRequest, recordLinkRequest } from "@/lib/documents-access";
 import { documentsAccessLink, isEmailConfigured, sendEmail } from "@/lib/notify";
 import { SITE_CONFIG } from "@/lib/constants";
+import { publicOrigin } from "@/lib/public-origin";
 
 export const runtime = "nodejs";
 
@@ -23,14 +24,6 @@ const requestLinkSchema = z.object({
 });
 
 const UNAVAILABLE = `Email sign-in is temporarily unavailable. Please contact ${SITE_CONFIG.email}.`;
-
-/**
- * Production links always point at the canonical domain, so a spoofed Host
- * header can never put someone else's domain into our email.
- */
-function linkBaseUrl(request: Request): string {
-  return process.env.VERCEL_ENV === "production" ? SITE_CONFIG.url : new URL(request.url).origin;
-}
 
 /**
  * POST /api/documents/request-link
@@ -65,7 +58,7 @@ export async function POST(request: Request) {
     return jsonError(503, "not_configured", UNAVAILABLE);
   }
 
-  const url = `${linkBaseUrl(request)}/api/documents/verify?token=${encodeURIComponent(token)}`;
+  const url = `${publicOrigin(request)}/api/documents/verify?token=${encodeURIComponent(token)}`;
 
   await recordLinkRequest(
     { email, name: data.name || null, company: data.company || null },
