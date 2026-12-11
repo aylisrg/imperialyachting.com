@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import type { Yacht, SeasonPricing } from "@/types/yacht";
 import type { Extra } from "@/types/booking";
 
@@ -44,6 +44,12 @@ vi.mock("../availability", async (importOriginal) => {
 // ---------------------------------------------------------------------------
 
 const WEEKDAY_DATE = "2026-12-10"; // Thursday, Dubai local
+// the dates below must stay in the future: pin the clock, or the suite fails once they pass
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 const winterWeekday: SeasonPricing = {
   season: "Winter",
