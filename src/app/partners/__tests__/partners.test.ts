@@ -31,7 +31,7 @@ describe("/partners (Wake redesign, new page)", () => {
   it("lists the fleet from the fleet data", async () => {
     const { fleetLines } = await import("../lines");
     expect(fleetLines()).toHaveLength(HOME_FLEET.length);
-    expect(fleetLines()[1]).toBe("Moneta · Monte Carlo 6 · 18 m · up to 18 guests · Dubai Harbour");
+    expect(fleetLines()[1]).toBe("Moneta · Monte Carlo 6 · 18 m · up to 15 guests · Dubai Harbour");
   });
 });
 
