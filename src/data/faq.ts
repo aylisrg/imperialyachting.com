@@ -97,7 +97,7 @@ export function buildHomeFAQ(yachts: PricedYacht[]): FAQItem[] {
     {
       question: "Can I charter a yacht for a corporate event in Dubai?",
       answer:
-        "Yes, Imperial Yachting specializes in corporate yacht charters in Dubai. Our Monte Carlo 6 accommodates up to 15 guests, perfect for executive retreats, team building events, client entertainment, and product launches. We offer customized corporate packages including branded setups, premium catering, photography, and videography services through our in-house Cinematographic Bureau.",
+        "Yes, Imperial Yachting specializes in corporate yacht charters in Dubai. Our Monte Carlo 6 accommodates up to 18 guests, perfect for executive retreats, team building events, client entertainment, and product launches. We offer customized corporate packages including branded setups, premium catering, photography, and videography services through our in-house Cinematographic Bureau.",
     },
     {
       question: "What is the best yacht charter company in Dubai?",
@@ -112,7 +112,7 @@ export function buildHomeFAQ(yachts: PricedYacht[]): FAQItem[] {
     {
       question: "Is it worth renting a yacht for a birthday party in Dubai?",
       answer:
-        `Absolutely. A birthday party on a yacht in Dubai is one of the most memorable ways to celebrate. You get a private venue with stunning views of the Dubai Marina skyline, Palm Jumeirah, and Ain Dubai. Imperial Yachting handles all logistics — decoration, catering coordination, sound system, and a professional crew. Groups of 10-15 guests fit comfortably on our fleet.${birthdayPriceSentence(yachts)}`,
+        `Absolutely. A birthday party on a yacht in Dubai is one of the most memorable ways to celebrate. You get a private venue with stunning views of the Dubai Marina skyline, Palm Jumeirah, and Ain Dubai. Imperial Yachting handles all logistics — decoration, catering coordination, sound system, and a professional crew. Groups of 10-18 guests fit comfortably on our fleet.${birthdayPriceSentence(yachts)}`,
     },
     {
       question: "Can I do a sunset cruise in Dubai from Dubai Harbour?",
@@ -190,12 +190,12 @@ export const fleetFAQ: FAQItem[] = [
   {
     question: "What types of yachts does Imperial Yachting offer?",
     answer:
-      "Imperial Yachting offers four distinct vessels: the Monte Carlo 6 (60ft Italian flybridge motor yacht for up to 15 guests), the Van Dutch 40 (40ft iconic Dutch day cruiser for up to 10 guests), the EVO 43 (43ft Italian transformable day yacht with XTension deck for up to 12 guests), and the Maybach (46ft Silver Arrows Marine SAM 46 for up to 12 guests). Each yacht is maintained to the highest standards with recent refits.",
+      "Imperial Yachting offers four distinct vessels: the Monte Carlo 6 (60ft Italian flybridge motor yacht for up to 18 guests), the Van Dutch 40 (40ft iconic Dutch day cruiser for up to 10 guests), the EVO 43 (43ft Italian transformable day yacht with XTension deck for up to 12 guests), and the Maybach (46ft Silver Arrows Marine SAM 46 for up to 12 guests). Each yacht is maintained to the highest standards with recent refits.",
   },
   {
     question: "Which yacht is best for a large group in Dubai?",
     answer:
-      "The Monte Carlo 6 is our largest yacht, accommodating up to 15 guests with 3 cabins, 4 showers, and a spacious flybridge. It's ideal for birthday parties, corporate events, and large group celebrations. For smaller intimate gatherings of up to 10-12 guests, the Van Dutch 40, EVO 43 or Maybach offer stylish alternatives.",
+      "The Monte Carlo 6 is our largest yacht, accommodating up to 18 guests with 3 cabins, 4 showers, and a spacious flybridge. It's ideal for birthday parties, corporate events, and large group celebrations. For smaller intimate gatherings of up to 10-12 guests, the Van Dutch 40, EVO 43 or Maybach offer stylish alternatives.",
   },
   {
     question: "Are the yachts available for overnight charters?",
