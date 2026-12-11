@@ -11,12 +11,15 @@ import { formatPostDate, postClip, postCtaClip } from "@/components/wake/postCli
 
 export function WakePost({ post, related }: { post: BlogPost; related: BlogPost[] }) {
   const cta = postCtaClip(post.slug, related.map((r) => r.slug));
+  // "Journal" is both the section and the default category of an article from the admin
+  const category = post.category.trim();
+  const crumb = ["Home", "Journal", ...(category && category.toLowerCase() !== "journal" ? [category] : [])].join(" / ");
   return (
     <WakePage>
       <WakeHero
         clip={postClip(post.slug)}
         alt={post.title}
-        crumb={`Home / Journal / ${post.category}`}
+        crumb={crumb}
         title={post.title}
         lead={post.description}
         className="post"
