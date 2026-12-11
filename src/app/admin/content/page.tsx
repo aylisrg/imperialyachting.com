@@ -46,7 +46,7 @@ const PLACES: Record<SlotPlace, PlaceCfg> = {
       { key: "poster_mobile_url", label: "Заставка для телефона", accept: "image", spec: SPEC.posterPhone, hint: "Первый кадр, 1080×1920." },
     ],
     link: false,
-    captionLabel: "Описание картинки (для скринридера)",
+    captionLabel: "Подпись внизу первого экрана, видна на сайте (она же описание для скринридера). Пусто — подписи нет",
     defaultMediaType: "video",
   },
   banner: {

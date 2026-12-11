@@ -77,6 +77,8 @@ export default async function HomePage() {
   const socialSlots = mergeSocialTiles(socialManual, youtube);
   const hero = heroSlots[0];
   const banner = bannerSlots[0];
+  // the note names what is in the clip: the built-in one has its own, an uploaded one only its caption
+  const heroNote = hero ? hero.caption?.trim() : "Van Dutch 40 \u00a0/\u00a0 at speed";
   return (
     <div className={`iyh ${cormorant.variable}`}>
       <JsonLd data={organizationSchema()} />
@@ -109,7 +111,8 @@ export default async function HomePage() {
           <a className="btn ghost" href={SITE_CONFIG.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
         <div className="meta cap">
-          <span>Van Dutch 40 &nbsp;/&nbsp; at speed</span>
+          {/* stays even when empty: the other two are placed by their order */}
+          <span>{heroNote}</span>
           <span>Dubai Harbour</span>
           <span>Scroll</span>
         </div>
