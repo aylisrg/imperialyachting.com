@@ -78,7 +78,7 @@ export const posts: BlogPost[] = [
       {
         heading: "Real price examples from Dubai Harbour",
         paragraphs: [
-          "To make this concrete: a 2-hour weekday sunset cruise on a 40ft day cruiser from Dubai Harbour runs roughly AED 5,000–6,000 all-in. A 4-hour weekend birthday charter on a 43ft yacht for 10–12 guests lands around AED 14,000–18,000 before catering extras. A full 6-hour corporate charter on a 60ft flybridge for up to 18 guests typically comes to AED 24,000–33,000, again before add-ons like a photographer or DJ.",
+          "To make this concrete: a 2-hour weekday sunset cruise on a 40ft day cruiser from Dubai Harbour runs roughly AED 5,000–6,000 all-in. A 4-hour weekend birthday charter on a 43ft yacht for 10–12 guests lands around AED 14,000–18,000 before catering extras. A full 6-hour corporate charter on a 60ft flybridge for up to 15 guests typically comes to AED 24,000–33,000, again before add-ons like a photographer or DJ.",
           "One structural discount worth knowing about across the Dubai market: many owner-operated fleets, including ours, run a 'book 4 hours, get 1 hour free' promotion on qualifying weekday slots. That's an effective 20% price reduction on the hourly rate without any negotiation — always ask if it applies to your date before you book.",
         ],
       },
@@ -255,7 +255,7 @@ export const posts: BlogPost[] = [
       {
         heading: "Start with guest count, not the calendar",
         paragraphs: [
-          "The yacht you can book depends entirely on how many people you're inviting, so lock the guest list before the date. Our Van Dutch 40 comfortably holds up to 10 guests for a seated celebration, the EVO 43 up to 12, and the Monte Carlo 6 up to 18 with its three-cabin layout and spacious flybridge. Squeezing more guests onto a smaller yacht than its rated capacity is both uncomfortable and, on a hot Dubai afternoon, genuinely unsafe — capacity ratings account for safe weight distribution, not just floor space.",
+          "The yacht you can book depends entirely on how many people you're inviting, so lock the guest list before the date. Our Van Dutch 40 comfortably holds up to 10 guests for a seated celebration, the EVO 43 up to 12, and the Monte Carlo 6 up to 15 with its three-cabin layout and spacious flybridge. Squeezing more guests onto a smaller yacht than its rated capacity is both uncomfortable and, on a hot Dubai afternoon, genuinely unsafe — capacity ratings account for safe weight distribution, not just floor space.",
         ],
       },
       {
@@ -309,7 +309,7 @@ export const posts: BlogPost[] = [
       {
         question: "How many guests fit on a birthday yacht charter in Dubai?",
         answer:
-          "It depends on the yacht: up to 10 on a 40ft day cruiser, up to 12 on a 43ft transformable yacht, and up to 18 on a 60ft flybridge motor yacht like the Monte Carlo 6.",
+          "It depends on the yacht: up to 10 on a 40ft day cruiser, up to 12 on a 43ft transformable yacht, and up to 15 on a 60ft flybridge motor yacht like the Monte Carlo 6.",
       },
       {
         question: "Is alcohol included in a birthday yacht charter?",
@@ -351,7 +351,7 @@ export const posts: BlogPost[] = [
       {
         heading: "Why these are included and extras aren't",
         paragraphs: [
-          "The logic is simple: crew, fuel, and basic comfort items are fixed costs of running any charter and are the same whether you're celebrating a birthday or doing a quiet sightseeing trip, so they're baked into the hourly rate. Catering, entertainment, and add-on activities vary enormously by group — a couple wanting a quiet sunset cruise needs none of it, while a group of 18 celebrating a milestone birthday might want all of it — so pricing them separately keeps the base rate fair for everyone rather than forcing quiet charters to subsidise elaborate ones.",
+          "The logic is simple: crew, fuel, and basic comfort items are fixed costs of running any charter and are the same whether you're celebrating a birthday or doing a quiet sightseeing trip, so they're baked into the hourly rate. Catering, entertainment, and add-on activities vary enormously by group — a couple wanting a quiet sunset cruise needs none of it, while a group of 15 celebrating a milestone birthday might want all of it — so pricing them separately keeps the base rate fair for everyone rather than forcing quiet charters to subsidise elaborate ones.",
         ],
       },
       {

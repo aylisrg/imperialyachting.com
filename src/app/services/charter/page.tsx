@@ -52,7 +52,7 @@ export default async function CharterPage() {
         data={serviceSchema({
           name: "Luxury Yacht Charter Dubai",
           description:
-            `All-inclusive crewed yacht charter from Dubai Harbour. Choose from the Monte Carlo 6 (60ft, 18 guests), Van Dutch 40 (40ft, 10 guests), EVO 43 (43ft, 12 guests) or Maybach (46ft, 12 guests). Rates${fromHourly(hourlyFrom)} including captain, crew, fuel and amenities.`,
+            `All-inclusive crewed yacht charter from Dubai Harbour. Choose from the Monte Carlo 6 (60ft, 15 guests), Van Dutch 40 (40ft, 10 guests), EVO 43 (43ft, 12 guests) or Maybach (46ft, 12 guests). Rates${fromHourly(hourlyFrom)} including captain, crew, fuel and amenities.`,
           url: `${SITE_CONFIG.url}/services/charter`,
           priceFrom: hourlyFrom ?? undefined,
           priceCurrency: "AED",
