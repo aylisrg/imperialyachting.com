@@ -64,6 +64,19 @@ describe("robots", () => {
     }
   });
 
+  it("repeats the closed paths in each search bot's own group (IY-3354)", () => {
+    // A bot with its own group ignores the "*" group, so the rules must be repeated there.
+    const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
+    for (const bot of ["Googlebot", "Googlebot-Image", "Bingbot", "msnbot"]) {
+      const rule = rules.find((r) => r.userAgent === bot);
+      expect(rule?.allow).toBe("/");
+      expect(rule?.disallow).toEqual(["/api/", "/admin/", "/booking/"]);
+    }
+    for (const rule of rules.filter((r) => r.userAgent === "GPTBot")) {
+      expect(rule.disallow).toBeUndefined();
+    }
+  });
+
   it("sets sitemap and host from SITE_CONFIG", () => {
     expect(result.sitemap).toBe(`${SITE_CONFIG.url}/sitemap.xml`);
     expect(result.host).toBe(SITE_CONFIG.url);
