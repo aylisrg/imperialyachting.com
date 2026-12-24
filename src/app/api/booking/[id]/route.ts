@@ -2,23 +2,14 @@ import { NextResponse } from "next/server";
 import { rateLimit, getClientIp } from "@/lib/api/rateLimit";
 import { jsonError } from "@/lib/api/errors";
 import { getBookingWithExtras } from "@/lib/booking/bookings-db";
+import { logBookingIssuance } from "@/lib/booking/issuance-log";
 
 export const dynamic = "force-dynamic";
 
-/** Masks an email's local part, keeping the first char and the domain: "i***@gmail.com". */
-function maskEmail(email: string | null): string | null {
-  if (!email) return null;
-  const [local, domain] = email.split("@");
-  if (!domain) return email;
-  const visible = local.slice(0, 1);
-  return `${visible}${"*".repeat(Math.max(local.length - 1, 3))}@${domain}`;
-}
-
 /**
  * GET /api/booking/[id]
- * Public-safe booking summary for the /booking/[id] confirmation page and
- * its status-polling client. Deliberately excludes Stripe ids, notes, and
- * the customer's phone number; the customer's email is masked.
+ * Status for the /booking/[id] page's polling client, and nothing else: whoever
+ * holds the link gets no name, email, dates or amounts as data (R-1112).
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ip = getClientIp(request);
@@ -31,32 +22,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const data = await getBookingWithExtras(id);
   if (!data) {
+    logBookingIssuance("статус", id, ip, "отказ");
     return jsonError(404, "not_found", `No booking found for id "${id}".`);
   }
 
-  const { booking, extras, yachtName, yachtSlug } = data;
-
-  return NextResponse.json({
-    id: booking.id,
-    status: booking.status,
-    yacht: { slug: yachtSlug, name: yachtName },
-    startsAt: booking.startsAt,
-    endsAt: booking.endsAt,
-    hours: booking.hours,
-    bonusHours: booking.bonusHours,
-    guests: booking.guests,
-    currency: booking.currency,
-    baseAmount: booking.baseAmount,
-    extrasAmount: booking.extrasAmount,
-    totalAmount: booking.totalAmount,
-    depositAmount: booking.depositAmount,
-    balanceAmount: booking.totalAmount - booking.depositAmount,
-    extras: extras.map((e) => ({ slug: e.slug, name: e.name, qty: e.qty, amount: e.amount })),
-    customer: {
-      name: booking.customerName,
-      email: maskEmail(booking.customerEmail),
-    },
-    quoteExpiresAt: booking.quoteExpiresAt,
-    holdExpiresAt: booking.holdExpiresAt,
-  });
+  logBookingIssuance("статус", id, ip, "отдано");
+  return NextResponse.json({ id: data.booking.id, status: data.booking.status });
 }
