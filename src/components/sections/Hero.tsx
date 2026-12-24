@@ -35,6 +35,16 @@ export function Hero() {
     video.appendChild(mp4);
     video.load();
     video.play().catch(() => {});
+
+    // IY-3371: WebKit stops a clip that left the screen but keeps paused === false, so it
+    // stays frozen after scrolling back and play() alone does nothing. Pause it ourselves
+    // off screen and play on return.
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[entries.length - 1].isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
   }, [isMobile]);
 
   return (
