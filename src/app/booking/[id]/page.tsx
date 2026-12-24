@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, MapPin, MessageCircle, XCircle } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { getBookingWithExtras } from "@/lib/booking/bookings-db";
+import { logBookingIssuance } from "@/lib/booking/issuance-log";
 import { DUBAI_TZ } from "@/lib/booking/constants";
 import { SITE_CONFIG } from "@/lib/constants";
 import { StatusPoller } from "./StatusPoller";
@@ -48,6 +50,8 @@ export default async function BookingStatusPage({
   const { status: statusParam } = await searchParams;
 
   const data = await getBookingWithExtras(id);
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  logBookingIssuance("страница", id, ip, data ? "отдано" : "отказ");
   if (!data) {
     notFound();
   }
