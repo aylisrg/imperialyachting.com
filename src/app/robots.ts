@@ -27,6 +27,9 @@ const ALLOWED_BOTS = [
   "DuckAssistBot",
 ];
 
+// A bot with its own group ignores the "*" group, so search bots get DISALLOW too.
+const SEARCH_BOTS = ["Googlebot", "Googlebot-Image", "Bingbot", "msnbot"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -38,6 +41,7 @@ export default function robots(): MetadataRoute.Robots {
       ...ALLOWED_BOTS.map((userAgent) => ({
         userAgent,
         allow: "/",
+        ...(SEARCH_BOTS.includes(userAgent) && { disallow: DISALLOW }),
       })),
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
