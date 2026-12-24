@@ -18,25 +18,22 @@ export const DOCUMENTS_COOKIE = "imperial_docs_session";
 // Session lifetime: 7 days.
 export const DOCUMENTS_SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
-// Fallback password used only when DOCUMENTS_PASSWORD is not configured.
-// IMPORTANT: set DOCUMENTS_PASSWORD in the environment for production — see
-// DOCUMENTS_RU.md. This default exists so the page never hard-fails locally.
-const FALLBACK_PASSWORD = "ImperialDocs2025";
-
 // Static payload that gets signed. Changing the password invalidates all
 // existing sessions automatically because the password is part of the key.
 const TOKEN_PAYLOAD = "imperial-docs-session-v1";
 
-export function getDocumentsPassword(): string {
-  return process.env.DOCUMENTS_PASSWORD?.trim() || FALLBACK_PASSWORD;
+/** There is no built-in password: without DOCUMENTS_PASSWORD the portal stays closed. */
+export function getDocumentsPassword(): string | null {
+  return process.env.DOCUMENTS_PASSWORD?.trim() || null;
 }
 
-function getSigningKey(): string {
+function getSigningKey(): string | null {
   // A dedicated secret is preferred; fall back to deriving from the password
   // so the gate works with a single env var if that is all that is set.
+  const password = getDocumentsPassword();
+  if (!password) return null;
   const secret = process.env.DOCUMENTS_SESSION_SECRET?.trim();
-  if (secret) return secret;
-  return `imperial-docs::${getDocumentsPassword()}`;
+  return secret || `imperial-docs::${password}`;
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -49,13 +46,16 @@ function timingSafeEqual(a: string, b: string): boolean {
 /** Constant-time comparison of a submitted password against the configured one. */
 export function isPasswordValid(submitted: string): boolean {
   if (typeof submitted !== "string" || submitted.length === 0) return false;
-  return timingSafeEqual(submitted, getDocumentsPassword());
+  const expected = getDocumentsPassword();
+  return expected !== null && timingSafeEqual(submitted, expected);
 }
 
 /** Create the signed session token to store in the cookie. */
-export function createSessionToken(): string {
+export function createSessionToken(): string | null {
+  const key = getSigningKey();
+  if (!key) return null;
   return crypto
-    .createHmac("sha256", getSigningKey())
+    .createHmac("sha256", key)
     .update(TOKEN_PAYLOAD)
     .digest("hex");
 }
@@ -63,7 +63,8 @@ export function createSessionToken(): string {
 /** Verify a session token previously issued by createSessionToken(). */
 export function isSessionTokenValid(token: string | undefined): boolean {
   if (!token) return false;
-  return timingSafeEqual(token, createSessionToken());
+  const expected = createSessionToken();
+  return expected !== null && timingSafeEqual(token, expected);
 }
 
 /** Read the request cookies and report whether the visitor is unlocked. */

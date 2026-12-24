@@ -17,7 +17,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (!isPasswordValid(password)) {
+  const token = isPasswordValid(password) ? createSessionToken() : null;
+  if (!token) {
     return NextResponse.json(
       { error: "Incorrect password. Please try again." },
       { status: 401 }
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   const response = NextResponse.json({ ok: true });
   response.cookies.set({
     name: DOCUMENTS_COOKIE,
-    value: createSessionToken(),
+    value: token,
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
