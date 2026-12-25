@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
     { source: "/docs", destination: "/documents", permanent: true },
   ],
   rewrites: async () => [
+    // Dolce Wake landing (IY-3319): a static page in public/.
+    { source: "/dolce-wake", destination: "/dolce-wake.html" },
     // SPIS (IY-2251): pages are served without the trailing slash (the site strips it),
     // all paths inside the pages are absolute /SPIS/… Route matching is case-insensitive, so /spis works too.
     { source: "/SPIS", destination: "/SPIS/index.html" },
