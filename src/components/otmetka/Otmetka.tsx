@@ -2,28 +2,21 @@
 
 import { useEffect } from "react";
 
-// IY-2996: the "mark what is wrong" button of the empire, sandbox only.
-// sborka.json is generated from the shared otmetka module — do not edit it by hand.
+// IY-3396, R-0407: the "mark what is wrong" button comes from the shared service of
+// the empire by one script line, no embedded copy. Sandbox only; the service itself
+// decides who sees the button.
 const SANDBOX_HOST = "iy-new.sazanoff.ru";
+const SERVICE = "https://hub.sazanoff.ru/_otmetka/otmetka.js";
 
-export function Otmetka({ host, run = true }: { host?: string; run?: boolean }) {
+export function Otmetka({ host }: { host?: string }) {
   useEffect(() => {
     if ((host ?? window.location.hostname) !== SANDBOX_HOST) return;
-    if (document.getElementById("otm-fab")) return;
-    // loaded lazily so that no other host ever downloads it
-    void import("./sborka.json").then(({ default: s }) => {
-      if (document.getElementById("otm-fab")) return;
-      const style = document.createElement("style");
-      style.dataset.otmetka = "";
-      style.textContent = s.css;
-      document.head.appendChild(style);
-      document.body.insertAdjacentHTML("beforeend", s.html);
-      if (!run) return;
-      const script = document.createElement("script");
-      script.textContent = s.js;
-      document.body.appendChild(script);
-    });
-  }, [host, run]);
+    if (document.querySelector(`script[src="${SERVICE}"]`)) return;
+    const script = document.createElement("script");
+    script.src = SERVICE;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, [host]);
 
   return null;
 }
