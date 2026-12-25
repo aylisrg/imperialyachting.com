@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { resolveBundledFile, verifyFileToken } from "@/lib/sales/file-token";
+import { getClientIp } from "@/lib/api/rateLimit";
+import { logIssuance } from "@/lib/booking/issuance-log";
 
 export const runtime = "nodejs";
 
@@ -23,21 +25,29 @@ const CONTENT_TYPES: Record<string, string> = {
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("t") ?? "";
   const payload = verifyFileToken(token);
+  const journal = (outcome: "отдано" | "отказ") => {
+    // The signed link is a key, so it is never written.
+    const who = payload ? "по подписанной ссылке" : "не назван";
+    logIssuance("материала продажи", [payload?.location ?? "файл"], `${who}, от ${getClientIp(request)}`, outcome);
+  };
   if (!payload) {
+    journal("отказ");
     return NextResponse.json(
-      { error: "This download link has expired. Please request the materials again." },
+      { error: "вне допуска", message: "This download link has expired. Please request the materials again." },
       { status: 403 }
     );
   }
 
   const filePath = resolveBundledFile(payload.location);
   if (!filePath) {
+    journal("отказ");
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 
   const buffer = await fs.promises.readFile(filePath);
   const ext = payload.fileName.split(".").pop()?.toLowerCase() ?? "";
   const safeName = payload.fileName.replace(/[^\w.\- ]+/g, "_");
+  journal("отдано");
 
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,

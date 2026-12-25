@@ -4,6 +4,77 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { parseJsonBody } from "@/lib/api/validate";
 import { jsonError } from "@/lib/api/errors";
+import { getClientIp } from "@/lib/api/rateLimit";
+import { logIssuance } from "@/lib/booking/issuance-log";
+import type { BookingRow, ExtraRow } from "@/lib/supabase/types";
+
+export const dynamic = "force-dynamic";
+
+function journal(request: Request, what: string, id: string, userId: string | undefined, issued: boolean) {
+  const who = userId ? `админ ${userId.slice(0, 8)}` : "не назван";
+  logIssuance("брони", [what, id.slice(0, 8)], `${who}, от ${getClientIp(request)}`, issued ? "отдано" : "отказ");
+}
+
+/**
+ * GET /api/admin/bookings/[id]
+ * The booking card of /admin/bookings/[id]: the booking, yacht name and extras.
+ * Read with the admin's own session, so RLS applies as before.
+ */
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { id } = await params;
+
+  if (!user) {
+    journal(request, "карточка", id, undefined, false);
+    return jsonError(401, "unauthorized", "вне допуска");
+  }
+
+  const { data: bookingData } = await supabase.from("bookings").select("*").eq("id", id).single();
+  if (!bookingData) {
+    journal(request, "карточка", id, user.id, false);
+    return jsonError(404, "not_found");
+  }
+  const booking = bookingData as BookingRow;
+
+  const { data: yacht } = await supabase.from("yachts").select("name").eq("id", booking.yacht_id).single();
+
+  const { data: extraData } = await supabase
+    .from("booking_extras")
+    .select("id, qty, unit_price, amount, extra_id")
+    .eq("booking_id", id);
+  const extraLines = (extraData ?? []) as { id: string; qty: number; unit_price: number; amount: number; extra_id: string }[];
+
+  const extrasById: Record<string, ExtraRow> = {};
+  if (extraLines.length > 0) {
+    const { data: extras } = await supabase
+      .from("extras")
+      .select("*")
+      .in("id", Array.from(new Set(extraLines.map((l) => l.extra_id))));
+    for (const e of (extras ?? []) as ExtraRow[]) extrasById[e.id] = e;
+  }
+
+  journal(request, "карточка", id, user.id, true);
+  return NextResponse.json(
+    {
+      booking,
+      yachtName: (yacht as { name: string } | null)?.name ?? "",
+      lines: extraLines.map((l) => ({
+        id: l.id,
+        qty: l.qty,
+        unit_price: l.unit_price,
+        amount: l.amount,
+        extra: extrasById[l.extra_id] || null,
+      })),
+    },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
+}
 
 const bodySchema = z.object({
   action: z.enum(["cancel", "mark_paid", "confirm_offline"]),
@@ -35,14 +106,19 @@ export async function PATCH(
     data: { user },
   } = await supabase.auth.getUser();
 
+  const { id } = await params;
+
   if (!user) {
-    return jsonError(401, "unauthorized");
+    journal(request, "действие", id, undefined, false);
+    return jsonError(401, "unauthorized", "вне допуска");
   }
 
   const result = await parseJsonBody(request, bodySchema);
-  if (!result.ok) return result.response;
+  if (!result.ok) {
+    journal(request, "действие", id, user.id, false);
+    return result.response;
+  }
 
-  const { id } = await params;
   const { action, notes } = result.data;
   const status = STATUS_BY_ACTION[action];
 
@@ -55,6 +131,7 @@ export async function PATCH(
     .single();
 
   if (fetchError || !existing) {
+    journal(request, `действие ${action}`, id, user.id, false);
     return jsonError(404, "not_found");
   }
 
@@ -74,8 +151,10 @@ export async function PATCH(
     .single();
 
   if (error) {
+    journal(request, `действие ${action}`, id, user.id, false);
     return jsonError(500, "update_failed", error.message);
   }
 
+  journal(request, `действие ${action}`, id, user.id, true);
   return NextResponse.json({ booking: data });
 }

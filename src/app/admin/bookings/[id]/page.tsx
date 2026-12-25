@@ -12,7 +12,6 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { AdminHeader } from "../../components/AdminHeader";
-import { createClient } from "@/lib/supabase/client";
 import type { BookingRow, ExtraRow } from "@/lib/supabase/types";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -58,55 +57,13 @@ export default function BookingDetailPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { data: bookingData } = await supabase
-        .from("bookings")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      if (bookingData) {
-        const b = bookingData as BookingRow;
-        setBooking(b);
-
-        const { data: yacht } = await supabase
-          .from("yachts")
-          .select("name")
-          .eq("id", b.yacht_id)
-          .single();
-        if (yacht) setYachtName((yacht as { name: string }).name);
-
-        const { data: extraLines } = await supabase
-          .from("booking_extras")
-          .select("id, qty, unit_price, amount, extra_id")
-          .eq("booking_id", id);
-
-        if (extraLines && extraLines.length > 0) {
-          const extraIds = Array.from(
-            new Set((extraLines as { extra_id: string }[]).map((l) => l.extra_id))
-          );
-          const { data: extras } = await supabase
-            .from("extras")
-            .select("*")
-            .in("id", extraIds);
-          const extrasById: Record<string, ExtraRow> = {};
-          if (extras) {
-            for (const e of extras as ExtraRow[]) extrasById[e.id] = e;
-          }
-          setLines(
-            (extraLines as { id: string; qty: number; unit_price: number; amount: number; extra_id: string }[]).map(
-              (l) => ({
-                id: l.id,
-                qty: l.qty,
-                unit_price: l.unit_price,
-                amount: l.amount,
-                extra: extrasById[l.extra_id] || null,
-              })
-            )
-          );
-        } else {
-          setLines([]);
-        }
+      // Read through the API, not from the browser: the server journals it.
+      const res = await fetch(`/api/admin/bookings/${id}`, { credentials: "same-origin" });
+      if (res.ok) {
+        const card: { booking: BookingRow; yachtName: string; lines: BookingExtraLine[] } = await res.json();
+        setBooking(card.booking);
+        setYachtName(card.yachtName);
+        setLines(card.lines);
       }
     } finally {
       setLoading(false);
