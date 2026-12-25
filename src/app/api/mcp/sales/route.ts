@@ -2,6 +2,7 @@ import { createMcpHandler } from "mcp-handler";
 import { registerSalesAdminServer } from "@/lib/mcp/sales-admin/server";
 import { rateLimit, getClientIp } from "@/lib/api/rateLimit";
 import { isSalesAdminAuthorized } from "@/lib/mcp/sales-admin/auth";
+import { logIssuance } from "@/lib/booking/issuance-log";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,14 +29,33 @@ const baseHandler = createMcpHandler(
 
 function unauthorized(): Response {
   return new Response(
-    JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null }),
+    JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "вне допуска" }, id: null }),
     { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }
   );
 }
 
+/** Method and tool names only — never arguments. */
+async function whatAsked(request: Request): Promise<string> {
+  if (request.method !== "POST") return request.method;
+  try {
+    const body = await request.clone().json();
+    const names = (Array.isArray(body) ? body : [body]).map((m) =>
+      [m?.method, m?.method === "tools/call" ? m?.params?.name : undefined]
+        .filter((s) => typeof s === "string" && /^[\w/.-]{1,64}$/.test(s))
+        .join(" ")
+    );
+    return names.filter(Boolean).join(", ") || "запрос";
+  } catch {
+    return "запрос";
+  }
+}
+
 async function handler(request: Request): Promise<Response> {
   const ip = getClientIp(request);
+  const journal = (what: string, who: string, outcome: "отдано" | "отказ") =>
+    logIssuance("MCP продаж", [what], `${who}, от ${ip}`, outcome);
   if (!rateLimit(`mcp-sales:${ip}`, { limit: 60, windowMs: 60_000 }).ok) {
+    journal("запрос сверх предела", "не проверен", "отказ");
     return new Response(
       JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "Rate limit exceeded." }, id: null }),
       { status: 429, headers: { "Content-Type": "application/json" } }
@@ -43,10 +63,14 @@ async function handler(request: Request): Promise<Response> {
   }
 
   if (!isSalesAdminAuthorized(request, process.env.SALES_ADMIN_TOKEN?.trim())) {
+    journal("запрос", "не назван", "отказ");
     return unauthorized();
   }
 
-  return baseHandler(request);
+  const what = await whatAsked(request);
+  const response = await baseHandler(request);
+  journal(what, "по ключу админа", response.ok ? "отдано" : "отказ");
+  return response;
 }
 
 export { handler as GET, handler as POST, handler as DELETE };

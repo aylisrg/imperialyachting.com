@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { isUnlocked } from "@/lib/documents-auth";
 import { getDocumentBySlug } from "@/lib/documents";
 import { getDocumentFilePath } from "@/lib/documents-files";
+import { getClientIp } from "@/lib/api/rateLimit";
+import { logIssuance } from "@/lib/booking/issuance-log";
 
 export const runtime = "nodejs";
 
@@ -12,23 +14,32 @@ export const runtime = "nodejs";
  * is refused, so the files are never reachable by direct URL.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
-  if (!(await isUnlocked())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const unlocked = await isUnlocked();
+  const { slug } = await params;
+  const journal = (outcome: "отдано" | "отказ") => {
+    const who = unlocked ? "по общему паролю" : "не назван";
+    logIssuance("документа", [slug], `${who}, от ${getClientIp(request)}`, outcome);
+  };
+
+  if (!unlocked) {
+    journal("отказ");
+    return NextResponse.json({ error: "вне допуска" }, { status: 401 });
   }
 
-  const { slug } = await params;
   const doc = getDocumentBySlug(slug);
   const filePath = getDocumentFilePath(slug);
 
   if (!doc || !filePath || !fs.existsSync(filePath)) {
+    journal("отказ");
     return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
 
   const fileBuffer = await fs.promises.readFile(filePath);
   const downloadName = `${doc.slug}.pdf`;
+  journal("отдано");
 
   return new NextResponse(new Uint8Array(fileBuffer), {
     status: 200,
