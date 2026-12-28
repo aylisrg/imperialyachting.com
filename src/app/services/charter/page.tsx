@@ -4,18 +4,19 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, serviceSchema, breadcrumbSchema } from "@/components/seo/schemas";
 import { charterFAQ } from "@/data/faq";
 import { fetchAllYachts } from "@/lib/yachts-db";
-import { getDailyRate, getHourlyRate } from "@/lib/pricing";
+import { getDailyRate } from "@/lib/pricing";
+import { fetchCharterRates, minimumCharterRate } from "@/lib/seo/charter-rates";
 import { fromHourly } from "@/lib/seo/fleet-price";
 import { CharterPageContent } from "./CharterPageContent";
 
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const yachts = await fetchAllYachts();
-  const price = fromHourly(getHourlyRate(yachts.flatMap((yacht) => yacht.pricing)));
+  const rates = await fetchCharterRates();
+  const price = fromHourly(minimumCharterRate(rates));
 
   return {
-    title: "Yacht Charter Dubai — Hourly, Daily & Weekly Rentals",
+    title: `Yacht Rental & Charter Dubai${price}`,
     description:
       `Luxury yacht charter in Dubai${price}. Day, weekly & monthly charters on our owned fleet from Dubai Harbour. All-inclusive crew, fuel & amenities.`,
     alternates: { canonical: `${SITE_CONFIG.url}/services/charter` },
@@ -37,8 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CharterPage() {
   // "Day Charter — starting from" follows the day rates on the yacht pages (IY-2074).
-  const yachts = await fetchAllYachts();
-  const hourlyFrom = getHourlyRate(yachts.flatMap((yacht) => yacht.pricing));
+  const [yachts, rates] = await Promise.all([fetchAllYachts(), fetchCharterRates()]);
+  const hourlyFrom = minimumCharterRate(rates);
   const dayRates = yachts
     .map((yacht) => getDailyRate(yacht.pricing))
     .filter((rate): rate is number => rate !== null);
@@ -52,7 +53,7 @@ export default async function CharterPage() {
         data={serviceSchema({
           name: "Luxury Yacht Charter Dubai",
           description:
-            `All-inclusive crewed yacht charter from Dubai Harbour. Choose from the Monte Carlo 6 (60ft, 18 guests), Van Dutch 40 (40ft, 10 guests), EVO 43 (43ft, 12 guests) or Maybach (46ft, 12 guests). Rates${fromHourly(hourlyFrom)} including captain, crew, fuel and amenities.`,
+            `All-inclusive crewed yacht rental and charter from Dubai Harbour${fromHourly(hourlyFrom)}, including captain, crew, fuel and amenities.`,
           url: `${SITE_CONFIG.url}/services/charter`,
           priceFrom: hourlyFrom ?? undefined,
           priceCurrency: "AED",
@@ -65,7 +66,7 @@ export default async function CharterPage() {
           { name: "Yacht Charter Dubai", url: "/services/charter" },
         ])}
       />
-      <CharterPageContent dayPriceFrom={dayPriceFrom} />
+      <CharterPageContent dayPriceFrom={dayPriceFrom} rates={rates} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { FAQAccordion } from "@/components/shared/FAQAccordion";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CharterSearchLinks } from "@/components/seo/CharterSearchLinks";
 import { yachtProductSchema, faqSchema, breadcrumbSchema } from "@/components/seo/schemas";
 import { fleetFAQ } from "@/data/faq";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -80,13 +81,14 @@ export default async function FleetPage() {
           <div className="max-w-3xl mx-auto text-center">
             <Badge variant="gold">Fleet Owner &mdash; Not a Broker</Badge>
             <h1 className="mt-6 font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
-              Our Fleet
+              Our Yacht Rental Fleet in Dubai
             </h1>
             <p className="mt-5 text-lg sm:text-xl text-white/60 leading-relaxed max-w-2xl mx-auto">
               Premium motor yachts, exclusively owned and maintained to
               the highest standards. Berthed at Dubai Harbour Yacht Club, ready
               for your next unforgettable experience on the water.
             </p>
+            <CharterSearchLinks />
           </div>
         </Container>
       </section>

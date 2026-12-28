@@ -18,7 +18,9 @@ import {
   Phone,
   Mail,
 } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/layout/Container";
+import type { CharterRate } from "@/lib/seo/charter-rates";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -83,7 +85,10 @@ const processSteps = [
   },
 ];
 
-export function CharterPageContent({ dayPriceFrom }: { dayPriceFrom?: string }) {
+export function CharterPageContent({ dayPriceFrom, rates }: {
+  dayPriceFrom?: string;
+  rates: CharterRate[];
+}) {
   return (
     <>
       {/* Hero */}
@@ -102,8 +107,8 @@ export function CharterPageContent({ dayPriceFrom }: { dayPriceFrom?: string }) 
           <h1
             className="mt-6 font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight max-w-4xl mx-auto animate-hero-2"
           >
-            Unforgettable Yacht{" "}
-            <span className="text-gold-gradient">Experiences in Dubai</span>
+            Yacht Rental and Charter{" "}
+            <span className="text-gold-gradient">in Dubai</span>
           </h1>
 
           <p
@@ -167,6 +172,38 @@ export function CharterPageContent({ dayPriceFrom }: { dayPriceFrom?: string }) 
               </Reveal>
             ))}
           </div>
+        </Container>
+      </section>
+
+      <section className="py-16 sm:py-24 bg-navy-950">
+        <Container>
+          <SectionHeading title="Yacht rental prices in Dubai" align="center" />
+          {rates.length > 0 ? (
+            <table className="mx-auto mt-8 w-full max-w-2xl text-left text-white">
+              <thead>
+                <tr className="border-b border-white/15">
+                  <th scope="col" className="px-4 py-3">Yacht</th>
+                  <th scope="col" className="px-4 py-3 text-right">Hourly rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rates.map((rate) => (
+                  <tr key={rate.slug} className="border-b border-white/10">
+                    <td className="px-4 py-3">
+                      <Link href={`/fleet/${rate.slug}`} className="text-gold-400 underline underline-offset-4">
+                        {rate.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      AED {rate.hourly.toLocaleString("en-US")} /hr
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="mt-6 text-center text-white/60">Contact us for current hourly rates.</p>
+          )}
         </Container>
       </section>
 

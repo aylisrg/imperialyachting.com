@@ -1,5 +1,6 @@
 import { Ship, Settings, Video, Palette, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CharterSearchLinks } from "@/components/seo/CharterSearchLinks";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -56,6 +57,7 @@ export function ServicesOverview() {
             );
           })}
         </div>
+        <CharterSearchLinks />
       </Container>
     </section>
   );
